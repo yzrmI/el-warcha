@@ -12,6 +12,18 @@ const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 const projectRoutes = require('./routes/projectRoutes');
+const {
+  projectInvitationRoutes,
+  invitationRoutes,
+} = require('./routes/invitationRoutes');
+const {
+  projectMiniProjectRoutes,
+  miniProjectRoutes,
+} = require('./routes/miniProjectRoutes');
+const {
+  projectTaskRoutes,
+  taskRoutes,
+} = require('./routes/taskRoutes');
 
 const app = express();
 
@@ -65,6 +77,12 @@ app.get('/api/health', async (req, res, next) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/projects', projectRoutes);
+app.use('/api/projects', projectInvitationRoutes);
+app.use('/api/projects', projectMiniProjectRoutes);
+app.use('/api/projects', projectTaskRoutes);
+app.use('/api/invitations', invitationRoutes);
+app.use('/api/mini-projects', miniProjectRoutes);
+app.use('/api/tasks', taskRoutes);
 
 // 7. 404 & global error handling (must remain last)
 app.use(notFoundHandler);
