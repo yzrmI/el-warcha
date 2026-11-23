@@ -41,6 +41,31 @@ export function datetimeLocalToIso(localValue) {
   return date.toISOString();
 }
 
+/**
+ * Converts a MySQL/ISO date-time string into 'YYYY-MM-DDTHH:mm' in the user's
+ * local timezone for pre-filling <input type="datetime-local">.
+ */
+export function isoToDatetimeLocal(value) {
+  if (!value) return '';
+
+  const normalized =
+    typeof value === 'string' && !value.includes('T')
+      ? `${value.replace(' ', 'T')}Z`
+      : value;
+
+  const date = new Date(normalized);
+  if (Number.isNaN(date.getTime())) return '';
+
+  const pad = (n) => String(n).padStart(2, '0');
+  const year = date.getFullYear();
+  const month = pad(date.getMonth() + 1);
+  const day = pad(date.getDate());
+  const hours = pad(date.getHours());
+  const minutes = pad(date.getMinutes());
+
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
+}
+
 export function getRoleBadgeClasses(role) {
   if (role === 'LEADER') {
     return 'bg-brand-primary/10 text-brand-primary border-brand-primary/20';
@@ -60,6 +85,9 @@ export function getStatusBadgeClasses(status) {
     case 'PENDING':
       return 'bg-amber-50 text-status-warning border-amber-200';
     case 'REJECTED':
+    case 'DECLINED':
+    case 'REVOKED':
+    case 'EXPIRED':
       return 'bg-red-50 text-status-danger border-red-200';
     case 'ARCHIVED':
     case 'TODO':

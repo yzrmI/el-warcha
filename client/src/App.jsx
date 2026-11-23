@@ -7,6 +7,8 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import ProjectsPage from './pages/ProjectsPage';
+import ProjectWorkspacePage from './pages/ProjectWorkspacePage';
+import InviteAcceptPage from './pages/InviteAcceptPage';
 
 // Temporary placeholders replaced on Days 6-8
 function PagePlaceholder({ titleKey, subtitleKey, icon }) {
@@ -50,13 +52,7 @@ export default function App() {
           <Route path="/projects" element={<ProjectsPage />} />
           <Route
             path="/projects/:projectId"
-            element={
-              <PagePlaceholder
-                titleKey="projects.title"
-                subtitleKey="projects.subtitle"
-                icon="workspaces"
-              />
-            }
+            element={<ProjectWorkspacePage />}
           />
           <Route
             path="/notifications"
@@ -68,10 +64,7 @@ export default function App() {
             path="/profile"
             element={<PagePlaceholder titleKey="nav.profile" icon="person" />}
           />
-          <Route
-            path="/invite/:token"
-            element={<PagePlaceholder titleKey="nav.projects" icon="mail" />}
-          />
+          <Route path="/invite/:token" element={<InviteAcceptPage />} />
         </Route>
       </Route>
 
