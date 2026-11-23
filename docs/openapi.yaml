@@ -1,0 +1,590 @@
+openapi: 3.0.3
+info:
+  title: El warcha API
+  version: 1.0.0
+  description: REST API contract for El warcha collaborative project management platform.
+
+servers:
+  - url: http://localhost:5000/api
+    description: Local development server
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: Auth & Profile
+  - name: Projects & Members
+  - name: Invitations
+  - name: Mini-Projects
+  - name: Tasks
+  - name: Submissions
+  - name: Notifications & Dashboard
+
+paths:
+  # ==================== AUTH & PROFILE ====================
+  /auth/register:
+    post:
+      tags: [Auth & Profile]
+      summary: Register a new user account
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [full_name, email, password, gdpr_consent]
+              properties:
+                full_name: { type: string, example: "Yassine Zrafi" }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                preferred_language: { type: string, enum: [fr, en], default: fr }
+                gdpr_consent: { type: boolean, example: true }
+      responses:
+        "201":
+          description: User registered and JWT returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "409":
+          $ref: "#/components/responses/ErrorResponse"
+
+  /auth/login:
+    post:
+      tags: [Auth & Profile]
+      summary: Authenticate user and return JWT
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          $ref: "#/components/responses/ErrorResponse"
+
+  /users/me:
+    get:
+      tags: [Auth & Profile]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      tags: [Auth & Profile]
+      summary: Update profile details or preferred language
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                full_name: { type: string }
+                avatar_url: { type: string }
+                preferred_language: { type: string, enum: [fr, en] }
+      responses:
+        "200":
+          description: Profile updated
+    delete:
+      tags: [Auth & Profile]
+      summary: Delete account (GDPR right to erasure)
+      responses:
+        "204":
+          description: Account deleted
+
+  # ==================== DASHBOARD & NOTIFICATIONS ====================
+  /dashboard:
+    get:
+      tags: [Notifications & Dashboard]
+      summary: Get overview metrics, active projects, upcoming deadlines, and pending validations
+      responses:
+        "200":
+          description: Dashboard summary payload
+
+  /notifications:
+    get:
+      tags: [Notifications & Dashboard]
+      summary: List notifications for the authenticated user
+      parameters:
+        - name: unread_only
+          in: query
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: List of notifications
+
+  /notifications/{id}/read:
+    patch:
+      tags: [Notifications & Dashboard]
+      summary: Mark a notification as read
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Notification marked as read
+
+  # ==================== PROJECTS & MEMBERS ====================
+  /projects:
+    get:
+      tags: [Projects & Members]
+      summary: List all projects where current user is a member or leader (includes computed progress)
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string, enum: [ACTIVE, COMPLETED, ARCHIVED] }
+      responses:
+        "200":
+          description: Array of projects with role and progress_percent
+    post:
+      tags: [Projects & Members]
+      summary: Create a new project (creator is automatically added as LEADER)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string }
+                description: { type: string }
+                deadline: { type: string, format: date-time }
+      responses:
+        "201":
+          description: Project created
+
+  /projects/{projectId}:
+    get:
+      tags: [Projects & Members]
+      summary: Get project details, members, mini-projects, and computed progress
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      responses:
+        "200":
+          description: Project detail object
+    patch:
+      tags: [Projects & Members]
+      summary: "[LEADER] Update project details or status"
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string }
+                description: { type: string }
+                status: { type: string, enum: [ACTIVE, COMPLETED, ARCHIVED] }
+                deadline: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Project updated
+    delete:
+      tags: [Projects & Members]
+      summary: "[LEADER] Delete project"
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      responses:
+        "204":
+          description: Project deleted
+
+  /projects/{projectId}/members:
+    get:
+      tags: [Projects & Members]
+      summary: List project members and their roles
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      responses:
+        "200":
+          description: List of members
+
+  /projects/{projectId}/members/{userId}:
+    patch:
+      tags: [Projects & Members]
+      summary: "[LEADER] Update a member's role in the project"
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - name: userId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role: { type: string, enum: [LEADER, MEMBER] }
+      responses:
+        "200":
+          description: Role updated
+    delete:
+      tags: [Projects & Members]
+      summary: "[LEADER] Remove a member from the project"
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - name: userId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Member removed
+
+  # ==================== INVITATIONS ====================
+  /projects/{projectId}/invitations:
+    get:
+      tags: [Invitations]
+      summary: "[LEADER] List project invitations"
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      responses:
+        "200":
+          description: List of invitations
+    post:
+      tags: [Invitations]
+      summary: "[LEADER] Create an email invitation or a shareable invite link"
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  nullable: true
+                  description: Omit or pass null to generate a shareable link
+                role: { type: string, enum: [LEADER, MEMBER], default: MEMBER }
+                expires_in_days: { type: integer, default: 7 }
+      responses:
+        "201":
+          description: Invitation created with token and invite_url
+
+  /invitations/{token}:
+    get:
+      tags: [Invitations]
+      summary: Preview invitation details before accepting
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Invitation summary (project title, inviter, role, status)
+
+  /invitations/{token}/accept:
+    post:
+      tags: [Invitations]
+      summary: Accept invitation and join project
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: User added to project_members
+
+  /invitations/{token}/decline:
+    post:
+      tags: [Invitations]
+      summary: Decline an email invitation
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Invitation marked DECLINED
+
+  # ==================== MINI-PROJECTS ====================
+  /projects/{projectId}/mini-projects:
+    get:
+      tags: [Mini-Projects]
+      summary: List mini-projects in a project (with computed progress)
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      responses:
+        "200":
+          description: List of mini-projects
+    post:
+      tags: [Mini-Projects]
+      summary: "[LEADER] Create a mini-project"
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string }
+                description: { type: string }
+                deadline: { type: string, format: date-time }
+      responses:
+        "201":
+          description: Mini-project created
+
+  /mini-projects/{id}:
+    patch:
+      tags: [Mini-Projects]
+      summary: "[LEADER] Update a mini-project"
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string }
+                description: { type: string }
+                deadline: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Mini-project updated
+    delete:
+      tags: [Mini-Projects]
+      summary: "[LEADER] Delete a mini-project and its tasks"
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Mini-project deleted
+
+  # ==================== TASKS ====================
+  /projects/{projectId}/tasks:
+    get:
+      tags: [Tasks]
+      summary: List tasks in a project with search and filters
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+        - name: mini_project_id
+          in: query
+          schema: { type: integer }
+        - name: assignee_id
+          in: query
+          schema: { type: integer }
+        - name: status
+          in: query
+          schema: { type: string, enum: [TODO, IN_PROGRESS, SUBMITTED, COMPLETED] }
+        - name: search
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Filtered array of tasks
+    post:
+      tags: [Tasks]
+      summary: "[LEADER] Create a task with a single assignee and deadline"
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, assignee_id, deadline]
+              properties:
+                mini_project_id: { type: integer, nullable: true }
+                title: { type: string }
+                description: { type: string }
+                assignee_id: { type: integer }
+                priority: { type: string, enum: [LOW, MEDIUM, HIGH], default: MEDIUM }
+                deadline: { type: string, format: date-time }
+      responses:
+        "201":
+          description: Task created
+
+  /tasks/{id}:
+    get:
+      tags: [Tasks]
+      summary: Get task details and submission history
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Task object with submissions array
+    patch:
+      tags: [Tasks]
+      summary: "[LEADER] Modify or reassign a task"
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mini_project_id: { type: integer, nullable: true }
+                title: { type: string }
+                description: { type: string }
+                assignee_id: { type: integer }
+                priority: { type: string, enum: [LOW, MEDIUM, HIGH] }
+                deadline: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Task updated
+    delete:
+      tags: [Tasks]
+      summary: "[LEADER] Delete a task"
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Task deleted
+
+  /tasks/{id}/status:
+    patch:
+      tags: [Tasks]
+      summary: "[ASSIGNEE] Move task between TODO and IN_PROGRESS"
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [TODO, IN_PROGRESS] }
+      responses:
+        "200":
+          description: Task status updated
+
+  # ==================== SUBMISSIONS & VALIDATIONS ====================
+  /tasks/{id}/submissions:
+    get:
+      tags: [Submissions]
+      summary: List submission history for a task
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Chronological list of submissions
+    post:
+      tags: [Submissions]
+      summary: "[ASSIGNEE] Submit work (comment, link, and/or file) and set task status to SUBMITTED"
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                comment: { type: string }
+                link_url: { type: string, format: uri }
+                file: { type: string, format: binary }
+      responses:
+        "201":
+          description: Submission created
+
+  /submissions/{id}/review:
+    post:
+      tags: [Submissions]
+      summary: "[LEADER] Accept or reject a submission"
+      description: >
+        Accepting marks submission ACCEPTED and task COMPLETED (updating progress).
+        Rejecting requires review_comment, marks submission REJECTED, and resets task status to IN_PROGRESS.
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [ACCEPTED, REJECTED] }
+                review_comment:
+                  type: string
+                  description: Required when decision is REJECTED
+      responses:
+        "200":
+          description: Review saved and task status updated
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer }
+    ProjectIdParam:
+      name: projectId
+      in: path
+      required: true
+      schema: { type: integer }
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        full_name: { type: string }
+        email: { type: string }
+        avatar_url: { type: string, nullable: true }
+        preferred_language: { type: string, enum: [fr, en] }
+        created_at: { type: string, format: date-time }
+
+    AuthResponse:
+      type: object
+      properties:
+        token: { type: string }
+        user:
+          $ref: "#/components/schemas/User"
+
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        code: { type: string }
+
+  responses:
+    ErrorResponse:
+      description: Error response
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
