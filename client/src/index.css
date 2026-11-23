@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #f5f7fa;
+    color: #1e293b;
+  }
+
+  /* Accessible keyboard focus ring for WCAG 2.1 AA */
+  :focus-visible {
+    outline: 2px solid #5a9bd5;
+    outline-offset: 2px;
+  }
+}
+
+.material-icons {
+  font-size: inherit;
+  line-height: 1;
+  vertical-align: middle;
+  user-select: none;
+}

@@ -189,7 +189,7 @@ AI & Dev Workflow Rule: Check this tracker first to know what is done. Work on f
 
 [x] Day 4 — Backend Submissions, Progress, Notifications & Audit: multer file uploads, submission create/history, Leader review (accept/reject + comment + task revert), dynamic progress SQL, /dashboard, /notifications, audit_logs.
 
-[ ] Day 5 — Frontend Shell, i18n & Projects: Initialize client/ (Vite + React + Tailwind + i18next FR/EN + Material Icons), Auth pages, Layout/Nav, Dashboard & Project list connected to API.
+[x] Day 5 — Frontend Shell, i18n & Projects: Initialize client/ (Vite + React + Tailwind + i18next FR/EN + Material Icons), Auth pages, Layout/Nav, Dashboard & Project list connected to API.
 
 [ ] Day 6 — Frontend Project Workspace: Role-aware Project view (LEADER vs MEMBER), Member management, Invite modal + /invite/:token acceptance page, Mini-Projects & Task boards/lists.
 

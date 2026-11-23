@@ -1,0 +1,145 @@
+{
+  "app": {
+    "name": "El warcha",
+    "tagline": "Collaborative Project Management",
+    "loading": "Loading..."
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "create": "Create",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "search": "Search",
+    "filter": "Filter",
+    "all": "All",
+    "view": "View",
+    "back": "Back",
+    "no_deadline": "No deadline",
+    "retry": "Retry",
+    "actions": "Actions"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "projects": "Projects",
+    "notifications": "Notifications",
+    "profile": "Profile",
+    "logout": "Log out",
+    "open_menu": "Open menu",
+    "close_menu": "Close menu",
+    "switch_language": "Switch language"
+  },
+  "auth": {
+    "login_title": "Sign in",
+    "login_subtitle": "Access your collaborative projects",
+    "register_title": "Create an account",
+    "register_subtitle": "Join El warcha to organize your team projects",
+    "full_name": "Full name",
+    "full_name_placeholder": "e.g. Yassine Zrafi",
+    "email": "Email address",
+    "email_placeholder": "name@example.com",
+    "password": "Password",
+    "password_placeholder": "At least 8 characters",
+    "preferred_language": "Preferred language",
+    "gdpr_consent": "I consent to the processing of my personal data in accordance with GDPR.",
+    "login_button": "Sign in",
+    "register_button": "Sign up",
+    "submitting": "Please wait...",
+    "no_account": "Don't have an account yet?",
+    "create_account_link": "Create an account",
+    "have_account": "Already have an account?",
+    "login_link": "Sign in",
+    "login_success": "Signed in successfully!",
+    "register_success": "Account created successfully!",
+    "logout_success": "You have been logged out.",
+    "session_expired": "Your session has expired. Please sign in again.",
+    "validation": {
+      "full_name_required": "Full name is required.",
+      "email_required": "A valid email address is required.",
+      "password_min": "Password must be at least 8 characters long.",
+      "gdpr_required": "You must accept GDPR consent to register."
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Hello, {{name}}",
+    "subtitle": "Track your active projects, deadlines, and pending validations.",
+    "metrics": {
+      "active_projects": "Active projects",
+      "assigned_tasks": "Assigned tasks",
+      "pending_validations": "Pending validations",
+      "unread_notifications": "Unread notifications"
+    },
+    "active_projects_title": "Active projects",
+    "view_all_projects": "View all projects",
+    "no_active_projects": "No active projects yet.",
+    "upcoming_deadlines_title": "Upcoming deadlines",
+    "no_upcoming_deadlines": "No upcoming task deadlines.",
+    "overdue": "Overdue",
+    "pending_validations_title": "Pending validations",
+    "no_pending_validations": "No submissions waiting for review.",
+    "submitted_by": "Submitted by {{name}}"
+  },
+  "projects": {
+    "title": "My projects",
+    "subtitle": "Manage your collaborative projects and track real-time progress.",
+    "new_project": "New project",
+    "search_placeholder": "Search projects by title or description...",
+    "status_filter": "Status",
+    "empty_title": "No projects found",
+    "empty_description": "Create your first project or adjust your search filters.",
+    "tasks_progress": "{{completed}} / {{total}} tasks completed",
+    "deadline_label": "Deadline",
+    "create_modal_title": "Create a new project",
+    "field_title": "Project title",
+    "field_title_placeholder": "e.g. Academic platform redesign",
+    "field_description": "Description",
+    "field_description_placeholder": "Describe the project goals (optional)...",
+    "field_deadline": "Deadline (optional)",
+    "create_success": "Project created successfully!",
+    "validation": {
+      "title_required": "Project title is required."
+    }
+  },
+  "roles": {
+    "LEADER": "Leader",
+    "MEMBER": "Member"
+  },
+  "status": {
+    "ACTIVE": "Active",
+    "COMPLETED": "Completed",
+    "ARCHIVED": "Archived",
+    "TODO": "To do",
+    "IN_PROGRESS": "In progress",
+    "SUBMITTED": "Submitted",
+    "PENDING": "Pending",
+    "ACCEPTED": "Accepted",
+    "REJECTED": "Rejected"
+  },
+  "priority": {
+    "LOW": "Low",
+    "MEDIUM": "Medium",
+    "HIGH": "High"
+  },
+  "errors": {
+    "generic": "An unexpected error occurred.",
+    "network": "Unable to reach the server. Please check your connection.",
+    "UNAUTHORIZED": "Authentication is required.",
+    "INVALID_TOKEN": "Session is invalid or expired.",
+    "INVALID_CREDENTIALS": "Invalid email address or password.",
+    "EMAIL_ALREADY_EXISTS": "An account with this email already exists.",
+    "VALIDATION_ERROR": "Please check the entered fields.",
+    "FORBIDDEN": "You do not have access to this resource.",
+    "INSUFFICIENT_ROLE": "This action is restricted to the Project Leader.",
+    "RATE_LIMIT_EXCEEDED": "Too many attempts. Please try again in a few minutes."
+  },
+  "smoke": {
+    "title": "Frontend Infrastructure Ready",
+    "api_checking": "Checking API...",
+    "api_connected": "API & MySQL connected",
+    "api_offline": "API offline (check backend server on port 5000)",
+    "test_toast": "Test Toast Notification",
+    "toast_sample": "Toast notifications are working properly!"
+  }
+}

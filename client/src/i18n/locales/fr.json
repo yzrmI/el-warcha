@@ -1,0 +1,145 @@
+{
+  "app": {
+    "name": "El warcha",
+    "tagline": "Gestion collaborative de projets",
+    "loading": "Chargement..."
+  },
+  "common": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "create": "Créer",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "close": "Fermer",
+    "search": "Rechercher",
+    "filter": "Filtrer",
+    "all": "Tous",
+    "view": "Voir",
+    "back": "Retour",
+    "no_deadline": "Aucune échéance",
+    "retry": "Réessayer",
+    "actions": "Actions"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "projects": "Projets",
+    "notifications": "Notifications",
+    "profile": "Profil",
+    "logout": "Déconnexion",
+    "open_menu": "Ouvrir le menu",
+    "close_menu": "Fermer le menu",
+    "switch_language": "Changer la langue"
+  },
+  "auth": {
+    "login_title": "Connexion",
+    "login_subtitle": "Accédez à vos projets collaboratifs",
+    "register_title": "Créer un compte",
+    "register_subtitle": "Rejoignez El warcha pour organiser vos projets en équipe",
+    "full_name": "Nom complet",
+    "full_name_placeholder": "Ex. Yassine Zrafi",
+    "email": "Adresse e-mail",
+    "email_placeholder": "nom@exemple.com",
+    "password": "Mot de passe",
+    "password_placeholder": "Minimum 8 caractères",
+    "preferred_language": "Langue préférée",
+    "gdpr_consent": "J'accepte le traitement de mes données personnelles conformément au RGPD.",
+    "login_button": "Se connecter",
+    "register_button": "S'inscrire",
+    "submitting": "Traitement en cours...",
+    "no_account": "Pas encore de compte ?",
+    "create_account_link": "Créer un compte",
+    "have_account": "Déjà inscrit ?",
+    "login_link": "Se connecter",
+    "login_success": "Connexion réussie !",
+    "register_success": "Compte créé avec succès !",
+    "logout_success": "Vous avez été déconnecté.",
+    "session_expired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "validation": {
+      "full_name_required": "Le nom complet est obligatoire.",
+      "email_required": "Une adresse e-mail valide est obligatoire.",
+      "password_min": "Le mot de passe doit contenir au moins 8 caractères.",
+      "gdpr_required": "Vous devez accepter le consentement RGPD pour vous inscrire."
+    }
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "welcome": "Bonjour, {{name}}",
+    "subtitle": "Suivez vos projets actifs, échéances et validations en attente.",
+    "metrics": {
+      "active_projects": "Projets actifs",
+      "assigned_tasks": "Tâches assignées",
+      "pending_validations": "Validations en attente",
+      "unread_notifications": "Notifications non lues"
+    },
+    "active_projects_title": "Projets actifs",
+    "view_all_projects": "Voir tous les projets",
+    "no_active_projects": "Aucun projet actif pour le moment.",
+    "upcoming_deadlines_title": "Échéances à venir",
+    "no_upcoming_deadlines": "Aucune tâche en attente d'échéance.",
+    "overdue": "En retard",
+    "pending_validations_title": "Soumissions à valider",
+    "no_pending_validations": "Aucune soumission en attente de validation.",
+    "submitted_by": "Soumis par {{name}}"
+  },
+  "projects": {
+    "title": "Mes projets",
+    "subtitle": "Gérez vos projets collaboratifs et suivez leur avancement.",
+    "new_project": "Nouveau projet",
+    "search_placeholder": "Rechercher un projet par titre ou description...",
+    "status_filter": "Statut",
+    "empty_title": "Aucun projet trouvé",
+    "empty_description": "Créez votre premier projet ou ajustez vos filtres de recherche.",
+    "tasks_progress": "{{completed}} / {{total}} tâches terminées",
+    "deadline_label": "Échéance",
+    "create_modal_title": "Créer un nouveau projet",
+    "field_title": "Titre du projet",
+    "field_title_placeholder": "Ex. Refonte plateforme académique",
+    "field_description": "Description",
+    "field_description_placeholder": "Décrivez les objectifs du projet (optionnel)...",
+    "field_deadline": "Date limite (optionnelle)",
+    "create_success": "Projet créé avec succès !",
+    "validation": {
+      "title_required": "Le titre du projet est obligatoire."
+    }
+  },
+  "roles": {
+    "LEADER": "Leader",
+    "MEMBER": "Membre"
+  },
+  "status": {
+    "ACTIVE": "Actif",
+    "COMPLETED": "Terminé",
+    "ARCHIVED": "Archivé",
+    "TODO": "À faire",
+    "IN_PROGRESS": "En cours",
+    "SUBMITTED": "Soumis",
+    "PENDING": "En attente",
+    "ACCEPTED": "Accepté",
+    "REJECTED": "Refusé"
+  },
+  "priority": {
+    "LOW": "Basse",
+    "MEDIUM": "Moyenne",
+    "HIGH": "Haute"
+  },
+  "errors": {
+    "generic": "Une erreur inattendue est survenue.",
+    "network": "Impossible de contacter le serveur. Vérifiez votre connexion.",
+    "UNAUTHORIZED": "Authentification requise.",
+    "INVALID_TOKEN": "Session invalide ou expirée.",
+    "INVALID_CREDENTIALS": "Adresse e-mail ou mot de passe incorrect.",
+    "EMAIL_ALREADY_EXISTS": "Un compte existe déjà avec cette adresse e-mail.",
+    "VALIDATION_ERROR": "Veuillez vérifier les champs saisis.",
+    "FORBIDDEN": "Vous n'avez pas accès à cette ressource.",
+    "INSUFFICIENT_ROLE": "Action réservée au Leader du projet.",
+    "RATE_LIMIT_EXCEEDED": "Trop de tentatives. Veuillez réessayer dans quelques minutes."
+  },
+  "smoke": {
+    "title": "Infrastructure Frontend prête",
+    "api_checking": "Vérification de l'API...",
+    "api_connected": "API & MySQL connectés",
+    "api_offline": "API hors ligne (vérifiez le serveur sur le port 5000)",
+    "test_toast": "Tester notification Toast",
+    "toast_sample": "Le système de notifications fonctionne parfaitement !"
+  }
+}
