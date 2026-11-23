@@ -188,6 +188,53 @@ function requireTaskAssignee() {
   };
 }
 
+/**
+ * Middleware for standalone submission routes without :projectId
+ * (e.g., POST /api/submissions/:id/review).
+ * Resolves submissions -> tasks.project_id first, then enforces per-project RBAC.
+ */
+function requireSubmissionRole(allowedRoles = ['LEADER']) {
+  return async (req, res, next) => {
+    try {
+      const submissionId = parsePositiveInt(req.params.id, 'id', 'INVALID_SUBMISSION_ID');
+
+      const [rows] = await pool.execute(
+        `SELECT
+           s.id,
+           s.task_id,
+           s.submitted_by,
+           s.status,
+           t.project_id,
+           t.title AS task_title,
+           t.assignee_id
+         FROM submissions s
+         INNER JOIN tasks t ON t.id = s.task_id
+         WHERE s.id = ?`,
+        [submissionId]
+      );
+
+      if (rows.length === 0) {
+        throw new AppError('Submission not found', 404, 'SUBMISSION_NOT_FOUND');
+      }
+
+      const submission = rows[0];
+      const userRole = await assertProjectMembership(
+        submission.project_id,
+        req.user.id,
+        allowedRoles
+      );
+
+      req.submissionId = submission.id;
+      req.submission = submission;
+      req.projectId = submission.project_id;
+      req.projectRole = userRole;
+      next();
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
 module.exports = {
   parsePositiveInt,
   assertProjectMembership,
@@ -195,4 +242,5 @@ module.exports = {
   requireMiniProjectRole,
   requireTaskRole,
   requireTaskAssignee,
+  requireSubmissionRole,
 };

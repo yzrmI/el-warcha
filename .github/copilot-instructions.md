@@ -183,11 +183,11 @@ AI & Dev Workflow Rule: Check this tracker first to know what is done. Work on f
 
 [x] Day 1 — Contracts & Setup: Monorepo skeleton, .gitignore, .env.example, docs/schema.sql (verified in MySQL), docs/openapi.yaml, docs/uml/ diagrams, CONTEXT.md.
 
-[ ] Day 2 — Backend Auth & Projects: Initialize server/, Express + Swagger (/api-docs), MySQL pool, JWT + bcrypt auth, users/me, projects CRUD, RBAC middleware.
+[x] Day 2 — Backend Auth & Projects: Initialize server/, Express + Swagger (/api-docs), MySQL pool, JWT + bcrypt auth, users/me, projects CRUD, RBAC middleware.
 
-[ ] Day 3 — Backend Invitations, Mini-Projects & Tasks: Invitation creation/preview/accept/decline, mini-projects CRUD, tasks CRUD + filters + assignee status toggle.
+[x] Day 3 — Backend Invitations, Mini-Projects & Tasks: Invitation creation/preview/accept/decline, mini-projects CRUD, tasks CRUD + filters + assignee status toggle.
 
-[ ] Day 4 — Backend Submissions, Progress, Notifications & Audit: multer file uploads, submission create/history, Leader review (accept/reject + comment + task revert), dynamic progress SQL, /dashboard, /notifications, audit_logs.
+[x] Day 4 — Backend Submissions, Progress, Notifications & Audit: multer file uploads, submission create/history, Leader review (accept/reject + comment + task revert), dynamic progress SQL, /dashboard, /notifications, audit_logs.
 
 [ ] Day 5 — Frontend Shell, i18n & Projects: Initialize client/ (Vite + React + Tailwind + i18next FR/EN + Material Icons), Auth pages, Layout/Nav, Dashboard & Project list connected to API.
 

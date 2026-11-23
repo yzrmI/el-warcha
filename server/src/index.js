@@ -24,6 +24,12 @@ const {
   projectTaskRoutes,
   taskRoutes,
 } = require('./routes/taskRoutes');
+const {
+  taskSubmissionRoutes,
+  submissionRoutes,
+} = require('./routes/submissionRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes');
 
 const app = express();
 
@@ -83,6 +89,10 @@ app.use('/api/projects', projectTaskRoutes);
 app.use('/api/invitations', invitationRoutes);
 app.use('/api/mini-projects', miniProjectRoutes);
 app.use('/api/tasks', taskRoutes);
+app.use('/api/tasks', taskSubmissionRoutes);
+app.use('/api/submissions', submissionRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 // 7. 404 & global error handling (must remain last)
 app.use(notFoundHandler);

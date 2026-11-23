@@ -1,6 +1,7 @@
 const { pool } = require('../config/db');
 const { AppError } = require('../middleware/errorHandler');
 const { formatMysqlDatetime } = require('../utils/dateUtils');
+const { createNotification } = require('../utils/notificationHelper');
 
 const TASK_BASE_SELECT = `
   SELECT
@@ -159,7 +160,15 @@ async function createTask(
     ]
   );
 
-  // TODO (Day 4): Trigger a TASK_ASSIGNED notification for assignee_id.
+  if (Number(assignee_id) !== Number(creatorUserId)) {
+    await createNotification({
+      user_id: assignee_id,
+      type: 'TASK_ASSIGNED',
+      title: `New task assigned: "${title.trim()}"`,
+      message: `You have been assigned to task "${title.trim()}" (priority: ${priority}).`,
+      reference_id: result.insertId,
+    });
+  }
 
   return getTaskRowById(result.insertId);
 }
@@ -197,6 +206,19 @@ async function getTaskWithSubmissions(taskId) {
 }
 
 async function updateTask(taskId, projectId, updates) {
+  const [existingRows] = await pool.execute(
+    `SELECT id, assignee_id, title
+     FROM tasks
+     WHERE id = ?`,
+    [taskId]
+  );
+
+  if (existingRows.length === 0) {
+    throw new AppError('Task not found', 404, 'TASK_NOT_FOUND');
+  }
+
+  const previousTask = existingRows[0];
+
   const setClauses = [];
   const values = [];
 
@@ -257,9 +279,22 @@ async function updateTask(taskId, projectId, updates) {
     throw new AppError('Task not found', 404, 'TASK_NOT_FOUND');
   }
 
-  // TODO (Day 4): If assignee_id changed, trigger a TASK_ASSIGNED notification for the new assignee.
+  const updatedTask = await getTaskRowById(taskId);
 
-  return getTaskRowById(taskId);
+  if (
+    updates.assignee_id !== undefined &&
+    Number(updates.assignee_id) !== Number(previousTask.assignee_id)
+  ) {
+    await createNotification({
+      user_id: updatedTask.assignee_id,
+      type: 'TASK_ASSIGNED',
+      title: `Task reassigned to you: "${updatedTask.title}"`,
+      message: `You are now assigned to task "${updatedTask.title}" (priority: ${updatedTask.priority}).`,
+      reference_id: updatedTask.id,
+    });
+  }
+
+  return updatedTask;
 }
 
 async function deleteTask(taskId) {

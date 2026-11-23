@@ -23,6 +23,21 @@ function errorHandler(err, req, res, next) {
     });
   }
 
+  // Handle Multer upload errors (e.g., file > 10 MB or unexpected field)
+  if (err.name === 'MulterError') {
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      return res.status(400).json({
+        error: 'Uploaded file exceeds the maximum allowed size limit',
+        code: 'FILE_TOO_LARGE',
+      });
+    }
+
+    return res.status(400).json({
+      error: err.message || 'File upload failed',
+      code: 'UPLOAD_ERROR',
+    });
+  }
+
   // Handle Zod input validation errors
   if (err.name === 'ZodError') {
     const issues = err.issues || err.errors || [];

@@ -2,6 +2,7 @@ const { pool } = require('../config/db');
 const { AppError } = require('../middleware/errorHandler');
 const { generateInviteToken, buildInviteUrl } = require('../utils/tokenGenerator');
 const { addDaysToNowMysql } = require('../utils/dateUtils');
+const { createNotification } = require('../utils/notificationHelper');
 
 function formatInvitationRow(row) {
   return {
@@ -111,7 +112,33 @@ async function createInvitation(
     [projectId, inviterUserId, normalizedEmail, token, role, expiresAt]
   );
 
-  // TODO (Day 4): If normalizedEmail matches an existing user, trigger an INVITATION notification.
+  if (normalizedEmail) {
+    const [targetUsers] = await pool.execute(
+      `SELECT id FROM users WHERE LOWER(email) = ?`,
+      [normalizedEmail]
+    );
+
+    if (targetUsers.length > 0) {
+      const [metaRows] = await pool.execute(
+        `SELECT p.title AS project_title, u.full_name AS inviter_name
+         FROM projects p
+         INNER JOIN users u ON u.id = ?
+         WHERE p.id = ?`,
+        [inviterUserId, projectId]
+      );
+
+      const projectTitle = metaRows[0]?.project_title || 'a project';
+      const inviterName = metaRows[0]?.inviter_name || 'A project leader';
+
+      await createNotification({
+        user_id: targetUsers[0].id,
+        type: 'INVITATION',
+        title: `Project invitation: "${projectTitle}"`,
+        message: `${inviterName} invited you to join "${projectTitle}" as ${role}.`,
+        reference_id: result.insertId,
+      });
+    }
+  }
 
   const [rows] = await pool.execute(
     `SELECT
