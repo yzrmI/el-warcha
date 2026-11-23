@@ -1,0 +1,88 @@
+const path = require('path');
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
+const swaggerUi = require('swagger-ui-express');
+const YAML = require('yamljs');
+
+const env = require('./config/env');
+const { testConnection } = require('./config/db');
+const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
+const authRoutes = require('./routes/authRoutes');
+const userRoutes = require('./routes/userRoutes');
+const projectRoutes = require('./routes/projectRoutes');
+
+const app = express();
+
+// 1. Security headers (relax CSP in local HTTP dev so Swagger UI loads cleanly)
+app.use(
+  helmet({
+    contentSecurityPolicy: env.nodeEnv === 'production' ? undefined : false,
+  })
+);
+
+// 2. Strict CORS locked to the configured frontend URL
+app.use(
+  cors({
+    origin: env.clientUrl,
+    credentials: true,
+  })
+);
+
+// 3. Parse incoming JSON request bodies
+app.use(express.json({ limit: '1mb' }));
+
+// 4. Rate limiting on /api/auth/* to prevent brute-force attacks
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: 'Too many authentication attempts. Please try again later.',
+    code: 'RATE_LIMIT_EXCEEDED',
+  },
+});
+app.use('/api/auth', authLimiter);
+
+// 5. Mount Swagger UI serving docs/openapi.yaml at /api-docs
+const openApiPath = path.resolve(__dirname, '../../docs/openapi.yaml');
+const swaggerDocument = YAML.load(openApiPath);
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+
+// 6. Health check route (verifies Express + MySQL pool)
+app.get('/api/health', async (req, res, next) => {
+  try {
+    await testConnection();
+    res.status(200).json({ status: 'ok', database: 'connected' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Feature routes
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/projects', projectRoutes);
+
+// 7. 404 & global error handling (must remain last)
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+async function startServer() {
+  try {
+    await testConnection();
+    console.log(`[DB] Connected to MySQL database "${env.db.database}"`);
+
+    app.listen(env.port, () => {
+      console.log(`[Server] El warcha API running at http://localhost:${env.port}/api`);
+      console.log(`[Docs]   Swagger UI available at http://localhost:${env.port}/api-docs`);
+    });
+  } catch (err) {
+    console.error('[Startup Error] Could not connect to MySQL:', err.message);
+    process.exit(1);
+  }
+}
+
+startServer();
