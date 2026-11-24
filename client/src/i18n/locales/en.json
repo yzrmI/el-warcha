@@ -163,7 +163,10 @@
     "FILE_TOO_LARGE": "The uploaded file exceeds the 10 MB size limit.",
     "UPLOAD_ERROR": "File upload failed.",
     "FILE_NOT_FOUND": "No file is attached to this submission.",
-    "FILE_MISSING": "The uploaded file could not be found on server storage."
+    "FILE_MISSING": "The uploaded file could not be found on server storage.",
+    "NOTIFICATION_NOT_FOUND": "Notification not found.",
+    "ACCOUNT_HAS_LINKED_RECORDS": "Cannot delete account while you still own or are assigned to existing projects, tasks, or submissions.",
+    "EMPTY_UPDATE": "Please update at least one field before saving."
   },
   "invite": {
     "page_title": "Project Invitation",
@@ -353,12 +356,56 @@
     "queue_empty_title": "No pending submissions",
     "queue_empty_description": "All submissions in this project have already been reviewed."
   },
-  "smoke": {
-    "title": "Frontend Infrastructure Ready",
-    "api_checking": "Checking API...",
-    "api_connected": "API & MySQL connected",
-    "api_offline": "API offline (check backend server on port 5000)",
-    "test_toast": "Test Toast Notification",
-    "toast_sample": "Toast notifications are working properly!"
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Stay up to date with invitations, task assignments, and submission reviews.",
+    "filter_all": "All",
+    "filter_unread": "Unread",
+    "unread_count": "{{count}} unread",
+    "mark_as_read": "Mark as read",
+    "mark_all_read": "Mark all as read",
+    "marking": "Updating...",
+    "marked_read_success": "Notification marked as read.",
+    "marked_all_read_success": "All notifications have been marked as read.",
+    "view_all": "View all notifications",
+    "empty_all_title": "No notifications yet",
+    "empty_all_description": "Invitations, assigned tasks, and review outcomes will appear here.",
+    "empty_unread_title": "You're all caught up!",
+    "empty_unread_description": "You have no unread notifications.",
+    "unread_badge_label": "{{count}} unread notification(s)",
+    "types": {
+      "INVITATION": "Invitation",
+      "TASK_ASSIGNED": "Task assigned",
+      "SUBMISSION_CREATED": "New submission",
+      "SUBMISSION_ACCEPTED": "Submission accepted",
+      "SUBMISSION_REJECTED": "Submission rejected"
+    }
+  },
+  "profile": {
+    "title": "My profile",
+    "subtitle": "Manage your personal information, preferred language, and GDPR data controls.",
+    "member_since": "Member since {{date}}",
+    "section_details": "Account information",
+    "field_full_name": "Full name",
+    "field_email": "Email address",
+    "email_readonly_hint": "Your email address is your login identifier and cannot be changed.",
+    "field_avatar_url": "Avatar URL (optional)",
+    "field_avatar_placeholder": "https://example.com/my-avatar.png",
+    "field_language": "Preferred language",
+    "save_button": "Save changes",
+    "saving": "Saving...",
+    "update_success": "Profile updated successfully!",
+    "validation_full_name": "Full name is required.",
+    "validation_avatar_url": "Avatar URL must start with http:// or https://.",
+    "gdpr_title": "Privacy & GDPR (Right to erasure)",
+    "gdpr_description": "Under GDPR, you may permanently delete your account and personal data. This action cannot be undone.",
+    "gdpr_constraint_note": "Note: if you still own or are assigned to existing projects, tasks, or submissions, reassign or remove them first before erasing your account.",
+    "delete_account_button": "Delete my account",
+    "delete_modal_title": "Permanently delete your account?",
+    "delete_modal_message": "This will erase your account ({{email}}) and sign you out immediately. This action cannot be undone.",
+    "delete_confirm_label": "Type your email address to confirm:",
+    "delete_confirm_mismatch": "The entered email address does not match your account.",
+    "deleting": "Deleting...",
+    "delete_success": "Your account has been deleted in accordance with GDPR."
   }
 }

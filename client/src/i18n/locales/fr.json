@@ -163,7 +163,10 @@
     "FILE_TOO_LARGE": "Le fichier dépasse la taille maximale autorisée (10 Mo).",
     "UPLOAD_ERROR": "Erreur lors de l'envoi du fichier.",
     "FILE_NOT_FOUND": "Aucun fichier n'est associé à cette soumission.",
-    "FILE_MISSING": "Le fichier est introuvable sur le serveur."
+    "FILE_MISSING": "Le fichier est introuvable sur le serveur.",
+    "NOTIFICATION_NOT_FOUND": "Notification introuvable.",
+    "ACCOUNT_HAS_LINKED_RECORDS": "Impossible de supprimer ce compte tant que vous êtes créateur ou responsable de projets, tâches ou soumissions existants.",
+    "EMPTY_UPDATE": "Veuillez modifier au moins un champ avant d'enregistrer."
   },
   "invite": {
     "page_title": "Invitation au projet",
@@ -353,12 +356,56 @@
     "queue_empty_title": "Aucune soumission en attente",
     "queue_empty_description": "Toutes les soumissions de ce projet ont déjà été évaluées."
   },
-  "smoke": {
-    "title": "Infrastructure Frontend prête",
-    "api_checking": "Vérification de l'API...",
-    "api_connected": "API & MySQL connectés",
-    "api_offline": "API hors ligne (vérifiez le serveur sur le port 5000)",
-    "test_toast": "Tester notification Toast",
-    "toast_sample": "Le système de notifications fonctionne parfaitement !"
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Restez informé des invitations, attributions de tâches et validations.",
+    "filter_all": "Toutes",
+    "filter_unread": "Non lues",
+    "unread_count": "{{count}} non lue(s)",
+    "mark_as_read": "Marquer comme lue",
+    "mark_all_read": "Tout marquer comme lu",
+    "marking": "Mise à jour...",
+    "marked_read_success": "Notification marquée comme lue.",
+    "marked_all_read_success": "Toutes les notifications ont été marquées comme lues.",
+    "view_all": "Voir toutes les notifications",
+    "empty_all_title": "Aucune notification",
+    "empty_all_description": "Vous verrez ici vos invitations, nouvelles tâches et résultats de validation.",
+    "empty_unread_title": "Vous êtes à jour !",
+    "empty_unread_description": "Vous n'avez aucune notification non lue.",
+    "unread_badge_label": "{{count}} notification(s) non lue(s)",
+    "types": {
+      "INVITATION": "Invitation",
+      "TASK_ASSIGNED": "Tâche assignée",
+      "SUBMISSION_CREATED": "Nouvelle soumission",
+      "SUBMISSION_ACCEPTED": "Soumission acceptée",
+      "SUBMISSION_REJECTED": "Soumission refusée"
+    }
+  },
+  "profile": {
+    "title": "Mon profil",
+    "subtitle": "Gérez vos informations personnelles, votre langue préférée et vos données RGPD.",
+    "member_since": "Membre depuis le {{date}}",
+    "section_details": "Informations du compte",
+    "field_full_name": "Nom complet",
+    "field_email": "Adresse e-mail",
+    "email_readonly_hint": "L'adresse e-mail sert d'identifiant de connexion et ne peut pas être modifiée.",
+    "field_avatar_url": "URL de l'avatar (optionnelle)",
+    "field_avatar_placeholder": "https://exemple.com/mon-avatar.png",
+    "field_language": "Langue préférée",
+    "save_button": "Enregistrer les modifications",
+    "saving": "Enregistrement...",
+    "update_success": "Profil mis à jour avec succès !",
+    "validation_full_name": "Le nom complet est obligatoire.",
+    "validation_avatar_url": "L'URL de l'avatar doit commencer par http:// ou https://.",
+    "gdpr_title": "Confidentialité & RGPD (Droit à l'effacement)",
+    "gdpr_description": "Conformément au RGPD, vous pouvez demander la suppression définitive de votre compte et de vos données personnelles. Cette action est irréversible.",
+    "gdpr_constraint_note": "Remarque : si vous possédez encore des projets, tâches ou soumissions liés, transférez ou supprimez-les d'abord avant d'effacer votre compte.",
+    "delete_account_button": "Supprimer mon compte",
+    "delete_modal_title": "Supprimer définitivement votre compte ?",
+    "delete_modal_message": "Cette action supprimera votre compte ({{email}}) et vous déconnectera immédiatement. Elle ne peut pas être annulée.",
+    "delete_confirm_label": "Saisissez votre adresse e-mail pour confirmer :",
+    "delete_confirm_mismatch": "L'adresse e-mail saisie ne correspond pas à votre compte.",
+    "deleting": "Suppression...",
+    "delete_success": "Votre compte a été supprimé conformément au RGPD."
   }
 }

@@ -3,9 +3,11 @@
 @tailwind utilities;
 
 @layer base {
+  html,
   body {
     background-color: #f5f7fa;
     color: #1e293b;
+    overflow-x: hidden;
   }
 
   /* Accessible keyboard focus ring for WCAG 2.1 AA */
@@ -20,4 +22,14 @@
   line-height: 1;
   vertical-align: middle;
   user-select: none;
+}
+
+/* Smooth touch scrolling for horizontal tab bars on mobile */
+[role='tablist'] {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+[role='tablist']::-webkit-scrollbar {
+  display: none;
 }

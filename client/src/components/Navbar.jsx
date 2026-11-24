@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
+import NotificationDropdown from './NotificationDropdown';
 
 function getInitials(fullName) {
   if (!fullName) return '?';
@@ -67,16 +68,7 @@ export default function Navbar({ onOpenMenu }) {
           <span>{language.toUpperCase()}</span>
         </button>
 
-        <Link
-          to="/notifications"
-          aria-label={t('nav.notifications')}
-          title={t('nav.notifications')}
-          className="p-2 rounded-lg text-brand-muted hover:text-brand-primary hover:bg-brand-bg transition-colors"
-        >
-          <span className="material-icons text-xl" aria-hidden="true">
-            notifications_none
-          </span>
-        </Link>
+        <NotificationDropdown />
 
         <Link
           to="/profile"
