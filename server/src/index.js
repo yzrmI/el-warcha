@@ -40,10 +40,28 @@ app.use(
   })
 );
 
-// 2. Strict CORS locked to the configured frontend URL
+// 2. Flexible CORS supporting configured client URL, localhost, and Vercel domains
+const allowedOrigins = env.clientUrl ? env.clientUrl.split(',').map((s) => s.trim()) : [];
 app.use(
   cors({
-    origin: env.clientUrl,
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      try {
+        const hostname = new URL(origin).hostname;
+        if (
+          env.clientUrl === '*' ||
+          allowedOrigins.includes(origin) ||
+          hostname === 'localhost' ||
+          hostname === '127.0.0.1' ||
+          hostname.endsWith('.vercel.app')
+        ) {
+          return callback(null, true);
+        }
+      } catch {
+        // ignore parsing errors
+      }
+      return callback(new Error('Not allowed by CORS'));
+    },
     credentials: true,
   })
 );
