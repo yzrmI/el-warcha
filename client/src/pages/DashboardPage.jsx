@@ -271,7 +271,7 @@ export default function DashboardPage() {
               {upcomingDeadlines.map((task) => (
                 <li key={task.id} className="py-3 first:pt-0 last:pb-0">
                   <Link
-                    to={`/projects/${task.project_id}`}
+                    to={`/projects/${task.project_id}?tab=tasks&task=${task.id}`}
                     className="flex items-start justify-between gap-3 group"
                   >
                     <div className="min-w-0">
@@ -350,7 +350,7 @@ export default function DashboardPage() {
               {pendingValidations.map((sub) => (
                 <li key={sub.id} className="py-3 first:pt-0 last:pb-0">
                   <Link
-                    to={`/projects/${sub.project_id}`}
+                    to={`/projects/${sub.project_id}?tab=validations&task=${sub.task_id}`}
                     className="flex items-start justify-between gap-3 group"
                   >
                     <div className="min-w-0">

@@ -193,7 +193,7 @@ AI & Dev Workflow Rule: Check this tracker first to know what is done. Work on f
 
 [x] Day 6 — Frontend Project Workspace: Role-aware Project view (LEADER vs MEMBER), Member management, Invite modal + /invite/:token acceptance page, Mini-Projects & Task boards/lists.
 
-[ ] Day 7 — Frontend Submissions & Validation: Task detail modal, Member submission form (comment/link/file), Leader validation queue (accept/reject + required feedback), live progress bars.
+[x] Day 7 — Frontend Submissions & Validation: Task detail modal, Member submission form (comment/link/file), Leader validation queue (accept/reject + required feedback), live progress bars.
 
 [ ] Day 8 — Should-Have Polish: Notifications dropdown/page, Search & filters, Task reassignment, Submission history timeline, Profile & GDPR deletion, mobile responsive pass, FR/EN audit.
 

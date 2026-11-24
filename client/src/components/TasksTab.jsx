@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
 import TaskModal from './TaskModal';
+import TaskDetailModal from './TaskDetailModal';
 import {
   formatDate,
   getPriorityBadgeClasses,
@@ -31,6 +32,7 @@ export default function TasksTab({
   miniProjectFilter,
   onMiniProjectFilterChange,
   onTasksChanged,
+  refreshKey = 0,
 }) {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -53,6 +55,7 @@ export default function TasksTab({
   const [taskToDelete, setTaskToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [togglingTaskId, setTogglingTaskId] = useState(null);
+  const [selectedTaskId, setSelectedTaskId] = useState(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -91,7 +94,7 @@ export default function TasksTab({
 
   useEffect(() => {
     loadTasks();
-  }, [loadTasks]);
+  }, [loadTasks, refreshKey]);
 
   const hasActiveFilters = Boolean(
     miniProjectFilter || assigneeFilter || statusFilter || searchInput.trim()
@@ -358,9 +361,13 @@ export default function TasksTab({
                   {/* Left: Title, badges, description, metadata */}
                   <div className="min-w-0 space-y-2 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-base font-bold text-brand-text break-words">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedTaskId(task.id)}
+                        className="text-left text-base font-bold text-brand-text hover:text-brand-primary transition-colors break-words"
+                      >
                         {task.title}
-                      </h3>
+                      </button>
 
                       <span
                         className={`px-2.5 py-0.5 text-[11px] font-semibold rounded-full border ${getStatusBadgeClasses(
@@ -446,6 +453,42 @@ export default function TasksTab({
                       </button>
                     )}
 
+                    {isLeader && task.status === 'SUBMITTED' ? (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedTaskId(task.id)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-status-warning hover:bg-amber-700 text-white text-xs font-semibold transition-colors"
+                      >
+                        <span className="material-icons text-base" aria-hidden="true">
+                          fact_check
+                        </span>
+                        <span>{t('submissions.review_cta')}</span>
+                      </button>
+                    ) : isAssignee &&
+                      (task.status === 'TODO' || task.status === 'IN_PROGRESS') ? (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedTaskId(task.id)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-semibold transition-colors"
+                      >
+                        <span className="material-icons text-base" aria-hidden="true">
+                          upload_file
+                        </span>
+                        <span>{t('submissions.submit_work_cta')}</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedTaskId(task.id)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-brand-border text-brand-text hover:bg-brand-bg text-xs font-semibold transition-colors"
+                      >
+                        <span className="material-icons text-base text-brand-primary" aria-hidden="true">
+                          visibility
+                        </span>
+                        <span>{t('submissions.open_details')}</span>
+                      </button>
+                    )}
+
                     {isLeader && (
                       <>
                         <button
@@ -490,6 +533,15 @@ export default function TasksTab({
         defaultMiniProjectId={miniProjectFilter}
         onClose={() => setIsTaskModalOpen(false)}
         onSaved={handleTaskSaved}
+      />
+
+      {/* Task Detail, Submission & Leader Review Modal */}
+      <TaskDetailModal
+        taskId={selectedTaskId}
+        isOpen={Boolean(selectedTaskId)}
+        isLeader={isLeader}
+        onClose={() => setSelectedTaskId(null)}
+        onTaskUpdated={handleTaskSaved}
       />
 
       {/* Delete Task Confirmation Modal */}

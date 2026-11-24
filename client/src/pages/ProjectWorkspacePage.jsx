@@ -10,13 +10,15 @@ import InviteMemberModal from '../components/InviteMemberModal';
 import MembersTab from '../components/MembersTab';
 import MiniProjectsTab from '../components/MiniProjectsTab';
 import TasksTab from '../components/TasksTab';
+import ValidationQueueTab from '../components/ValidationQueueTab';
+import TaskDetailModal from '../components/TaskDetailModal';
 import {
   formatDate,
   getRoleBadgeClasses,
   getStatusBadgeClasses,
 } from '../utils/formatters';
 
-const VALID_TABS = ['tasks', 'mini-projects', 'members'];
+const VALID_TABS = ['tasks', 'mini-projects', 'members', 'validations'];
 
 export default function ProjectWorkspacePage() {
   const { projectId } = useParams();
@@ -26,19 +28,37 @@ export default function ProjectWorkspacePage() {
   const { showSuccess, showError } = useToast();
   const navigate = useNavigate();
 
-  const tabParam = searchParams.get('tab');
-  const activeTab = VALID_TABS.includes(tabParam) ? tabParam : 'tasks';
-  const miniProjectFilter = searchParams.get('mini_project_id') || '';
-
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // Leader validation queue state
+  const [submittedTasks, setSubmittedTasks] = useState([]);
+  const [loadingSubmitted, setLoadingSubmitted] = useState(false);
+  const [submittedError, setSubmittedError] = useState('');
+
+  // Modal & refresh states
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [invitationsRefreshKey, setInvitationsRefreshKey] = useState(0);
+  const [tasksRefreshKey, setTasksRefreshKey] = useState(0);
+
+  const isLeader = project?.role === 'LEADER';
+  const tabParam = searchParams.get('tab');
+  const activeTab =
+    tabParam === 'validations' && !isLeader
+      ? 'tasks'
+      : VALID_TABS.includes(tabParam)
+      ? tabParam
+      : 'tasks';
+  const miniProjectFilter = searchParams.get('mini_project_id') || '';
+
+  // Support URL deep-links like /projects/:projectId?tab=validations&task=42
+  const rawTaskParam = Number(searchParams.get('task'));
+  const deepLinkTaskId =
+    Number.isInteger(rawTaskParam) && rawTaskParam > 0 ? rawTaskParam : null;
 
   const loadProject = useCallback(async () => {
     setLoading(true);
@@ -53,8 +73,37 @@ export default function ProjectWorkspacePage() {
     }
   }, [projectId, t]);
 
+  const loadSubmittedTasks = useCallback(async () => {
+    if (!projectId) return;
+    setLoadingSubmitted(true);
+    setSubmittedError('');
+    try {
+      const { data } = await apiClient.get(`/projects/${projectId}/tasks`, {
+        params: { status: 'SUBMITTED' },
+      });
+      setSubmittedTasks(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setSubmittedError(getApiErrorMessage(err, t));
+    } finally {
+      setLoadingSubmitted(false);
+    }
+  }, [projectId, t]);
+
   useEffect(() => {
     loadProject();
+  }, [loadProject]);
+
+  useEffect(() => {
+    if (isLeader) {
+      loadSubmittedTasks();
+    } else {
+      setSubmittedTasks([]);
+    }
+  }, [isLeader, loadSubmittedTasks, tasksRefreshKey]);
+
+  const handleRefreshWorkspace = useCallback(async () => {
+    await loadProject();
+    setTasksRefreshKey((k) => k + 1);
   }, [loadProject]);
 
   function handleSelectTab(tab) {
@@ -77,6 +126,18 @@ export default function ProjectWorkspacePage() {
     } else {
       setSearchParams({ tab: 'tasks' }, { replace: true });
     }
+  }
+
+  function handleOpenTaskDeepLink(taskId) {
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set('task', String(taskId));
+    setSearchParams(nextParams, { replace: true });
+  }
+
+  function handleCloseTaskDeepLink() {
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete('task');
+    setSearchParams(nextParams, { replace: true });
   }
 
   async function handleDeleteProject() {
@@ -136,9 +197,40 @@ export default function ProjectWorkspacePage() {
     );
   }
 
-  const isLeader = project.role === 'LEADER';
   const members = project.members || [];
   const miniProjects = project.mini_projects || [];
+
+  const tabs = [
+    {
+      id: 'tasks',
+      icon: 'checklist',
+      label: t('workspace.tabs.tasks'),
+      count: project.total_tasks,
+    },
+    {
+      id: 'mini-projects',
+      icon: 'account_tree',
+      label: t('workspace.tabs.mini_projects'),
+      count: miniProjects.length,
+    },
+    ...(isLeader
+      ? [
+          {
+            id: 'validations',
+            icon: 'fact_check',
+            label: t('workspace.tabs.validations'),
+            count: submittedTasks.length,
+            highlight: submittedTasks.length > 0,
+          },
+        ]
+      : []),
+    {
+      id: 'members',
+      icon: 'group',
+      label: t('workspace.tabs.members'),
+      count: members.length,
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -229,7 +321,10 @@ export default function ProjectWorkspacePage() {
                 onClick={() => setIsEditOpen(true)}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-brand-border text-brand-text hover:bg-brand-bg text-xs font-semibold transition-colors"
               >
-                <span className="material-icons text-base text-brand-primary" aria-hidden="true">
+                <span
+                  className="material-icons text-base text-brand-primary"
+                  aria-hidden="true"
+                >
                   edit
                 </span>
                 <span>{t('workspace.edit_project')}</span>
@@ -265,26 +360,7 @@ export default function ProjectWorkspacePage() {
         aria-label={project.title}
         className="flex items-center gap-1 border-b border-brand-border overflow-x-auto"
       >
-        {[
-          {
-            id: 'tasks',
-            icon: 'checklist',
-            label: t('workspace.tabs.tasks'),
-            count: project.total_tasks,
-          },
-          {
-            id: 'mini-projects',
-            icon: 'account_tree',
-            label: t('workspace.tabs.mini_projects'),
-            count: miniProjects.length,
-          },
-          {
-            id: 'members',
-            icon: 'group',
-            label: t('workspace.tabs.members'),
-            count: members.length,
-          },
-        ].map((tab) => {
+        {tabs.map((tab) => {
           const isSelected = activeTab === tab.id;
           return (
             <button
@@ -305,7 +381,9 @@ export default function ProjectWorkspacePage() {
               <span>{tab.label}</span>
               <span
                 className={`px-2 py-0.5 text-[11px] rounded-full ${
-                  isSelected
+                  tab.highlight
+                    ? 'bg-amber-100 text-status-warning font-bold'
+                    : isSelected
                     ? 'bg-brand-primary/10 text-brand-primary'
                     : 'bg-slate-100 text-brand-muted'
                 }`}
@@ -319,27 +397,6 @@ export default function ProjectWorkspacePage() {
 
       {/* Tab Content */}
       <div>
-        {activeTab === 'members' && (
-          <MembersTab
-            projectId={project.id}
-            members={members}
-            isLeader={isLeader}
-            invitationsRefreshKey={invitationsRefreshKey}
-            onOpenInviteModal={() => setIsInviteOpen(true)}
-            onMembersChanged={loadProject}
-          />
-        )}
-
-        {activeTab === 'mini-projects' && (
-          <MiniProjectsTab
-            projectId={project.id}
-            miniProjects={miniProjects}
-            isLeader={isLeader}
-            onMiniProjectsChanged={loadProject}
-            onViewTasks={handleViewMiniProjectTasks}
-          />
-        )}
-
         {activeTab === 'tasks' && (
           <TasksTab
             projectId={project.id}
@@ -348,7 +405,39 @@ export default function ProjectWorkspacePage() {
             isLeader={isLeader}
             miniProjectFilter={miniProjectFilter}
             onMiniProjectFilterChange={handleMiniProjectFilterChange}
-            onTasksChanged={loadProject}
+            onTasksChanged={handleRefreshWorkspace}
+            refreshKey={tasksRefreshKey}
+          />
+        )}
+
+        {activeTab === 'mini-projects' && (
+          <MiniProjectsTab
+            projectId={project.id}
+            miniProjects={miniProjects}
+            isLeader={isLeader}
+            onMiniProjectsChanged={handleRefreshWorkspace}
+            onViewTasks={handleViewMiniProjectTasks}
+          />
+        )}
+
+        {activeTab === 'validations' && isLeader && (
+          <ValidationQueueTab
+            submittedTasks={submittedTasks}
+            loading={loadingSubmitted}
+            error={submittedError}
+            onRetry={loadSubmittedTasks}
+            onReviewTask={handleOpenTaskDeepLink}
+          />
+        )}
+
+        {activeTab === 'members' && (
+          <MembersTab
+            projectId={project.id}
+            members={members}
+            isLeader={isLeader}
+            invitationsRefreshKey={invitationsRefreshKey}
+            onOpenInviteModal={() => setIsInviteOpen(true)}
+            onMembersChanged={loadProject}
           />
         )}
       </div>
@@ -366,6 +455,15 @@ export default function ProjectWorkspacePage() {
         projectId={project.id}
         onClose={() => setIsInviteOpen(false)}
         onCreated={() => setInvitationsRefreshKey((k) => k + 1)}
+      />
+
+      {/* Deep-Link & Validation Queue Task Detail Modal */}
+      <TaskDetailModal
+        taskId={deepLinkTaskId}
+        isOpen={Boolean(deepLinkTaskId)}
+        isLeader={isLeader}
+        onClose={handleCloseTaskDeepLink}
+        onTaskUpdated={handleRefreshWorkspace}
       />
 
       {/* Delete Project Confirmation Modal */}
