@@ -2,8 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import apiClient, { getApiErrorMessage } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
+import { useRealtime } from '../hooks/useRealtime';
 import { formatDate } from '../utils/formatters';
 
 export const NOTIFICATIONS_UPDATED_EVENT = 'elwarcha:notifications-updated';
@@ -42,6 +44,7 @@ export function getNotificationTypeMeta(type) {
 
 export default function NotificationDropdown() {
   const { t } = useTranslation();
+  const { token } = useAuth();
   const { language } = useLanguage();
   const { showError } = useToast();
   const location = useLocation();
@@ -78,6 +81,18 @@ export default function NotificationDropdown() {
       window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, handleSyncEvent);
     };
   }, [loadNotifications]);
+
+  // Live SSE notification subscription
+  useRealtime({
+    token,
+    onNotification: (incoming) => {
+      if (!incoming?.id) return;
+      setNotifications((prev) => [
+        incoming,
+        ...prev.filter((item) => item.id !== incoming.id),
+      ]);
+    },
+  });
 
   // Close dropdown on outside click or Escape key
   useEffect(() => {

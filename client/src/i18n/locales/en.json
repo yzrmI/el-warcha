@@ -54,6 +54,21 @@
     "register_success": "Account created successfully!",
     "logout_success": "You have been logged out.",
     "session_expired": "Your session has expired. Please sign in again.",
+    "forgot_password_link": "Forgot password?",
+    "forgot_password_title": "Forgot your password?",
+    "forgot_password_subtitle": "Enter your email address and we'll send you a reset link.",
+    "send_reset_link": "Send reset link",
+    "reset_email_sent": "If an account exists for that email, a reset link has been sent.",
+    "back_to_login": "Back to sign in",
+    "reset_password_title": "Set a new password",
+    "reset_password_subtitle": "Choose a strong password of at least 8 characters.",
+    "reset_token_missing": "This password reset link is missing or invalid.",
+    "new_password": "New password",
+    "confirm_password": "Confirm password",
+    "confirm_password_placeholder": "Re-enter your password",
+    "passwords_mismatch": "Passwords do not match.",
+    "update_password": "Update password",
+    "password_reset_success": "Password updated! You can now sign in.",
     "validation": {
       "full_name_required": "Full name is required.",
       "email_required": "A valid email address is required.",
@@ -146,6 +161,7 @@
     "AI_PROVIDER_ERROR": "AI assistant could not reach the model provider. Please try again.",
     "AI_INVALID_RESPONSE": "AI assistant returned an unexpected format. Please try again.",
     "AI_KEYS_EXHAUSTED": "AI quota is temporarily exhausted across all keys. Please try again later.",
+    "INVALID_RESET_TOKEN": "This password reset link is invalid or has expired.",
     "INVITATION_ALREADY_EXISTS": "An active pending invitation already exists for this email.",
     "CANNOT_DECLINE_SHAREABLE_LINK": "Shareable invite links cannot be declined.",
     "PROJECT_NOT_FOUND": "Project not found.",
@@ -308,7 +324,28 @@
       "delete_success": "Task deleted successfully.",
       "validation_title_required": "Task title is required.",
       "validation_assignee_required": "Please select a single assignee.",
-      "validation_deadline_required": "Deadline is required."
+      "validation_deadline_required": "Deadline is required.",
+      "view_mode_label": "Task view mode",
+      "kanban_empty": "No tasks",
+      "views": {
+        "list": "List",
+        "kanban": "Kanban",
+        "calendar": "Calendar"
+      }
+    }
+  },
+  "calendar": {
+    "prev_month": "Previous month",
+    "next_month": "Next month",
+    "today": "Today",
+    "days": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
     }
   },
   "submissions": {

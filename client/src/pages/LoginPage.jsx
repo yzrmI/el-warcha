@@ -129,12 +129,20 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label
-                htmlFor="login-password"
-                className="block text-sm font-medium text-brand-text mb-1"
-              >
-                {t('auth.password')}
-              </label>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <label
+                  htmlFor="login-password"
+                  className="block text-sm font-medium text-brand-text"
+                >
+                  {t('auth.password')}
+                </label>
+                <Link
+                  to="/forgot-password"
+                  className="text-xs font-semibold text-brand-accent hover:text-brand-primary transition-colors"
+                >
+                  {t('auth.forgot_password_link')}
+                </Link>
+              </div>
               <input
                 id="login-password"
                 type="password"

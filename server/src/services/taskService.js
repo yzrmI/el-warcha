@@ -2,6 +2,7 @@ const { pool } = require('../config/db');
 const { AppError } = require('../middleware/errorHandler');
 const { formatMysqlDatetime } = require('../utils/dateUtils');
 const { createNotification } = require('../utils/notificationHelper');
+const realtimeService = require('./realtimeService');
 
 const TASK_BASE_SELECT = `
   SELECT
@@ -170,7 +171,13 @@ async function createTask(
     });
   }
 
-  return getTaskRowById(result.insertId);
+  const createdTask = await getTaskRowById(result.insertId);
+  realtimeService.broadcastToProject(projectId, 'workspace:update', {
+    entity: 'task',
+    action: 'created',
+    taskId: createdTask.id,
+  });
+  return createdTask;
 }
 
 async function getTaskWithSubmissions(taskId) {
@@ -294,20 +301,35 @@ async function updateTask(taskId, projectId, updates) {
     });
   }
 
+  realtimeService.broadcastToProject(projectId, 'workspace:update', {
+    entity: 'task',
+    action: 'updated',
+    taskId: updatedTask.id,
+  });
+
   return updatedTask;
 }
 
 async function deleteTask(taskId) {
+  const [existingRows] = await pool.execute('SELECT project_id FROM tasks WHERE id = ?', [taskId]);
   const [result] = await pool.execute('DELETE FROM tasks WHERE id = ?', [taskId]);
 
   if (result.affectedRows === 0) {
     throw new AppError('Task not found', 404, 'TASK_NOT_FOUND');
   }
+
+  if (existingRows[0]?.project_id) {
+    realtimeService.broadcastToProject(existingRows[0].project_id, 'workspace:update', {
+      entity: 'task',
+      action: 'deleted',
+      taskId,
+    });
+  }
 }
 
 async function updateTaskStatusByAssignee(taskId, nextStatus) {
   const [rows] = await pool.execute(
-    `SELECT id, status
+    `SELECT id, project_id, status
      FROM tasks
      WHERE id = ?`,
     [taskId]
@@ -335,7 +357,13 @@ async function updateTaskStatusByAssignee(taskId, nextStatus) {
     [nextStatus, taskId]
   );
 
-  return getTaskRowById(taskId);
+  const updatedTask = await getTaskRowById(taskId);
+  realtimeService.broadcastToProject(rows[0].project_id, 'workspace:update', {
+    entity: 'task',
+    action: 'status_updated',
+    taskId: updatedTask.id,
+  });
+  return updatedTask;
 }
 
 module.exports = {

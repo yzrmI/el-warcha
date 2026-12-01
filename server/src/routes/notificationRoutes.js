@@ -6,6 +6,7 @@ const notificationController = require('../controllers/notificationController');
 const notificationRoutes = express.Router();
 
 notificationRoutes.get('/', authenticate, notificationController.listNotifications);
+notificationRoutes.get('/stream', authenticate, notificationController.stream);
 notificationRoutes.patch('/:id/read', authenticate, notificationController.markAsRead);
 
 module.exports = notificationRoutes;

@@ -54,6 +54,21 @@
     "register_success": "Compte créé avec succès !",
     "logout_success": "Vous avez été déconnecté.",
     "session_expired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "forgot_password_link": "Mot de passe oublié ?",
+    "forgot_password_title": "Mot de passe oublié ?",
+    "forgot_password_subtitle": "Saisissez votre adresse e-mail pour recevoir un lien de réinitialisation.",
+    "send_reset_link": "Envoyer le lien",
+    "reset_email_sent": "Si un compte correspond à cet e-mail, un lien de réinitialisation vient d'être envoyé.",
+    "back_to_login": "Retour à la connexion",
+    "reset_password_title": "Nouveau mot de passe",
+    "reset_password_subtitle": "Choisissez un mot de passe d'au moins 8 caractères.",
+    "reset_token_missing": "Ce lien de réinitialisation est manquant ou invalide.",
+    "new_password": "Nouveau mot de passe",
+    "confirm_password": "Confirmer le mot de passe",
+    "confirm_password_placeholder": "Ressaisissez le mot de passe",
+    "passwords_mismatch": "Les mots de passe ne correspondent pas.",
+    "update_password": "Mettre à jour",
+    "password_reset_success": "Mot de passe mis à jour ! Vous pouvez vous connecter.",
     "validation": {
       "full_name_required": "Le nom complet est obligatoire.",
       "email_required": "Une adresse e-mail valide est obligatoire.",
@@ -146,6 +161,7 @@
     "AI_PROVIDER_ERROR": "L'assistant IA n'a pas pu joindre le modèle. Veuillez réessayer.",
     "AI_INVALID_RESPONSE": "L'assistant IA a renvoyé un format inattendu. Veuillez réessayer.",
     "AI_KEYS_EXHAUSTED": "Le quota IA est temporairement épuisé sur toutes les clés. Veuillez réessayer plus tard.",
+    "INVALID_RESET_TOKEN": "Ce lien de réinitialisation est invalide ou a expiré.",
     "INVITATION_ALREADY_EXISTS": "Une invitation en attente existe déjà pour cette adresse e-mail.",
     "CANNOT_DECLINE_SHAREABLE_LINK": "Un lien d'invitation partageable ne peut pas être décliné.",
     "PROJECT_NOT_FOUND": "Projet introuvable.",
@@ -308,7 +324,28 @@
       "delete_success": "Tâche supprimée avec succès.",
       "validation_title_required": "Le titre de la tâche est obligatoire.",
       "validation_assignee_required": "Veuillez sélectionner un responsable unique.",
-      "validation_deadline_required": "La date limite est obligatoire."
+      "validation_deadline_required": "La date limite est obligatoire.",
+      "view_mode_label": "Mode d'affichage des tâches",
+      "kanban_empty": "Aucune tâche",
+      "views": {
+        "list": "Liste",
+        "kanban": "Kanban",
+        "calendar": "Calendrier"
+      }
+    }
+  },
+  "calendar": {
+    "prev_month": "Mois précédent",
+    "next_month": "Mois suivant",
+    "today": "Aujourd'hui",
+    "days": {
+      "mon": "Lun",
+      "tue": "Mar",
+      "wed": "Mer",
+      "thu": "Jeu",
+      "fri": "Ven",
+      "sat": "Sam",
+      "sun": "Dim"
     }
   },
   "submissions": {

@@ -7,6 +7,8 @@ import { useToast } from '../context/ToastContext';
 import TaskModal from './TaskModal';
 import TaskDetailModal from './TaskDetailModal';
 import AiTaskSuggestionsModal from './AiTaskSuggestionsModal';
+import TaskKanbanView from './TaskKanbanView';
+import TaskCalendarView from './TaskCalendarView';
 import {
   formatDate,
   getPriorityBadgeClasses,
@@ -52,6 +54,7 @@ export default function TasksTab({
   const [statusFilter, setStatusFilter] = useState('');
 
   // Modal / action state
+  const [viewMode, setViewMode] = useState('list'); // 'list' | 'kanban' | 'calendar'
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [isAiSuggestOpen, setIsAiSuggestOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
@@ -126,8 +129,9 @@ export default function TasksTab({
     await onTasksChanged?.();
   }
 
-  async function handleToggleStatus(task) {
-    const nextStatus = task.status === 'TODO' ? 'IN_PROGRESS' : 'TODO';
+  async function handleToggleStatus(task, explicitStatus = null) {
+    const nextStatus =
+      explicitStatus || (task.status === 'TODO' ? 'IN_PROGRESS' : 'TODO');
     setTogglingTaskId(task.id);
     try {
       const { data } = await apiClient.patch(`/tasks/${task.id}/status`, {
@@ -282,8 +286,40 @@ export default function TasksTab({
           </div>
         </div>
 
-        {hasActiveFilters && (
-          <div className="flex justify-end">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          {/* 3-way view mode toggle */}
+          <div
+            role="group"
+            aria-label={t('workspace.tasks.view_mode_label')}
+            className="inline-flex items-center rounded-lg border border-brand-border bg-brand-bg p-0.5"
+          >
+            {[
+              { id: 'list', icon: 'view_list', label: t('workspace.tasks.views.list') },
+              { id: 'kanban', icon: 'view_kanban', label: t('workspace.tasks.views.kanban') },
+              { id: 'calendar', icon: 'calendar_month', label: t('workspace.tasks.views.calendar') },
+            ].map((item) => {
+              const active = viewMode === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setViewMode(item.id)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
+                    active
+                      ? 'bg-brand-surface text-brand-primary shadow-sm'
+                      : 'text-brand-muted hover:text-brand-text'
+                  }`}
+                >
+                  <span className="material-icons text-sm" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {hasActiveFilters && (
             <button
               type="button"
               onClick={handleResetFilters}
@@ -294,8 +330,8 @@ export default function TasksTab({
               </span>
               <span>{t('workspace.tasks.reset_filters')}</span>
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Tasks Content */}
@@ -358,6 +394,20 @@ export default function TasksTab({
             </button>
           )}
         </div>
+      ) : viewMode === 'kanban' ? (
+        <TaskKanbanView
+          tasks={tasks}
+          currentUserId={user?.id}
+          language={language}
+          onStatusChange={handleToggleStatus}
+          onSelectTask={setSelectedTaskId}
+        />
+      ) : viewMode === 'calendar' ? (
+        <TaskCalendarView
+          tasks={tasks}
+          language={language}
+          onSelectTask={setSelectedTaskId}
+        />
       ) : (
         <div className="space-y-3">
           {tasks.map((task) => {

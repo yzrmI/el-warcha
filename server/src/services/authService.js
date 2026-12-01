@@ -1,9 +1,12 @@
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const { pool } = require('../config/db');
 const { AppError } = require('../middleware/errorHandler');
 const { logAudit } = require('./auditService');
+const { resolveClientBaseUrl } = require('../utils/tokenGenerator');
+const { sendPasswordResetEmail } = require('./emailService');
 
 const SALT_ROUNDS = 10;
 
@@ -140,9 +143,112 @@ async function deleteUserAccount(userId, ipAddress) {
   });
 }
 
+function hashResetToken(rawToken) {
+  return crypto.createHash('sha256').update(String(rawToken)).digest('hex');
+}
+
+async function requestPasswordReset(email, requestOrigin = '') {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  if (!normalizedEmail) return;
+
+  const [users] = await pool.execute(
+    'SELECT id, email, full_name FROM users WHERE LOWER(email) = ? LIMIT 1',
+    [normalizedEmail]
+  );
+
+  // Always return cleanly to avoid leaking whether an email exists
+  if (users.length === 0) return;
+
+  const user = users[0];
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  const tokenHash = hashResetToken(rawToken);
+
+  await pool.execute(
+    'DELETE FROM password_reset_tokens WHERE user_id = ? AND used_at IS NULL',
+    [user.id]
+  );
+  await pool.execute(
+    `INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
+     VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 HOUR))`,
+    [user.id, tokenHash]
+  );
+
+  const baseUrl = resolveClientBaseUrl(requestOrigin);
+  const resetUrl = `${baseUrl}/reset-password?token=${rawToken}`;
+
+  try {
+    await sendPasswordResetEmail({
+      to: user.email,
+      name: user.full_name,
+      resetUrl,
+    });
+  } catch (err) {
+    console.error('[authService] Failed to send password reset email:', err.message);
+  }
+}
+
+async function resetPassword(rawToken, newPassword, ipAddress = null) {
+  if (!rawToken || !newPassword || newPassword.length < 8) {
+    throw new AppError(
+      'Invalid token or password must be at least 8 characters.',
+      400,
+      'INVALID_RESET_TOKEN'
+    );
+  }
+
+  const tokenHash = hashResetToken(rawToken);
+  const [rows] = await pool.execute(
+    `SELECT id, user_id
+     FROM password_reset_tokens
+     WHERE token_hash = ?
+       AND used_at IS NULL
+       AND expires_at > UTC_TIMESTAMP()
+     LIMIT 1`,
+    [tokenHash]
+  );
+
+  if (rows.length === 0) {
+    throw new AppError(
+      'Reset link is invalid or has expired.',
+      400,
+      'INVALID_RESET_TOKEN'
+    );
+  }
+
+  const password_hash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    await connection.execute('UPDATE users SET password_hash = ? WHERE id = ?', [
+      password_hash,
+      rows[0].user_id,
+    ]);
+    await connection.execute(
+      'UPDATE password_reset_tokens SET used_at = UTC_TIMESTAMP() WHERE id = ?',
+      [rows[0].id]
+    );
+    await connection.commit();
+  } catch (err) {
+    await connection.rollback();
+    throw err;
+  } finally {
+    connection.release();
+  }
+
+  await logAudit({
+    user_id: rows[0].user_id,
+    action: 'USER_PASSWORD_RESET',
+    entity_type: 'USER',
+    entity_id: rows[0].user_id,
+    ip_address: ipAddress,
+  });
+}
+
 module.exports = {
   registerUser,
   loginUser,
   updateUserProfile,
   deleteUserAccount,
+  requestPasswordReset,
+  resetPassword,
 };

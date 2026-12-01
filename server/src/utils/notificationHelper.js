@@ -1,4 +1,5 @@
 const { pool } = require('../config/db');
+const realtimeService = require('../services/realtimeService');
 
 const VALID_NOTIFICATION_TYPES = [
   'INVITATION',
@@ -28,6 +29,26 @@ async function createNotification(
      VALUES (?, ?, ?, ?, ?)`,
     [user_id, type, safeTitle, safeMessage, reference_id]
   );
+
+  const payload = {
+    id: result.insertId,
+    user_id,
+    type,
+    title: safeTitle,
+    message: safeMessage,
+    reference_id,
+    is_read: false,
+    created_at: new Date().toISOString(),
+  };
+
+  if (dbClient === pool) {
+    realtimeService.sendToUser(user_id, 'notification', payload);
+  } else {
+    // Allow enclosing transaction to commit before client acts on the SSE event
+    setTimeout(() => {
+      realtimeService.sendToUser(user_id, 'notification', payload);
+    }, 80);
+  }
 
   return result.insertId;
 }

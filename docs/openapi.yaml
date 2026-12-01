@@ -538,6 +538,56 @@ paths:
         "200":
           description: Review saved and task status updated
 
+  /auth/forgot-password:
+    post:
+      tags: [Auth]
+      summary: Request a password reset email
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        "200":
+          description: Reset link sent if email exists
+
+  /auth/reset-password:
+    post:
+      tags: [Auth]
+      summary: Reset password with SHA-256 verified token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password]
+              properties:
+                token: { type: string }
+                password: { type: string, minLength: 8 }
+      responses:
+        "200":
+          description: Password updated successfully
+
+  /notifications/stream:
+    get:
+      tags: [Notifications]
+      summary: Subscribe to real-time SSE notification and workspace update events
+      parameters:
+        - name: projectId
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        "200":
+          description: text/event-stream connection established
+
   /ai/projects/{projectId}/suggest-tasks:
     post:
       tags: [AI]

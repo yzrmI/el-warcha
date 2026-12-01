@@ -1,6 +1,7 @@
 const { z } = require('zod');
-const { parsePositiveInt } = require('../middleware/rbac');
+const { parsePositiveInt, assertProjectMembership } = require('../middleware/rbac');
 const notificationService = require('../services/notificationService');
+const realtimeService = require('../services/realtimeService');
 
 const listNotificationsQuerySchema = z.object({
   unread_only: z
@@ -38,7 +39,21 @@ async function markAsRead(req, res, next) {
   }
 }
 
+async function stream(req, res, next) {
+  try {
+    let projectId = null;
+    if (req.query.projectId !== undefined && req.query.projectId !== '') {
+      projectId = parsePositiveInt(req.query.projectId, 'projectId', 'INVALID_PROJECT_ID');
+      await assertProjectMembership(projectId, req.user.id, ['LEADER', 'MEMBER']);
+    }
+    realtimeService.subscribe(req, res, req.user.id, projectId);
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   listNotifications,
   markAsRead,
+  stream,
 };

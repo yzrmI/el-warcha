@@ -5,6 +5,7 @@ const { uploadRoot } = require('../config/upload');
 const { AppError } = require('../middleware/errorHandler');
 const { logAudit } = require('./auditService');
 const { createNotification, notifyProjectLeaders } = require('../utils/notificationHelper');
+const realtimeService = require('./realtimeService');
 
 const SUBMISSION_SELECT = `
   SELECT
@@ -130,6 +131,11 @@ async function createSubmission(
   }
 
   const submission = await getSubmissionById(submissionId);
+  realtimeService.broadcastToProject(task.project_id, 'workspace:update', {
+    entity: 'submission',
+    action: 'created',
+    taskId,
+  });
   return {
     ...submission,
     task_status: 'SUBMITTED',
@@ -250,6 +256,11 @@ async function reviewSubmission(
   });
 
   const updatedSubmission = await getSubmissionById(submissionId);
+  realtimeService.broadcastToProject(taskContext.project_id, 'workspace:update', {
+    entity: 'submission',
+    action: 'reviewed',
+    taskId: taskContext.task_id,
+  });
   return {
     ...updatedSubmission,
     task_status: nextTaskStatus,

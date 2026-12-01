@@ -22,6 +22,15 @@ const updateProfileSchema = z.object({
   preferred_language: z.enum(['fr', 'en']).optional(),
 });
 
+const forgotPasswordSchema = z.object({
+  email: z.string().trim().email('Valid email address is required').max(191),
+});
+
+const resetPasswordSchema = z.object({
+  token: z.string().trim().min(16, 'Invalid reset token').max(128),
+  password: z.string().min(8, 'Password must be at least 8 characters').max(128),
+});
+
 async function register(req, res, next) {
   try {
     const validated = registerSchema.parse(req.body);
@@ -65,10 +74,34 @@ async function deleteMe(req, res, next) {
   }
 }
 
+async function forgotPassword(req, res, next) {
+  try {
+    const { email } = forgotPasswordSchema.parse(req.body || {});
+    await authService.requestPasswordReset(email, req.get('origin'));
+    res.status(200).json({
+      message: 'If an account exists for that email, a reset link has been sent.',
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function resetPassword(req, res, next) {
+  try {
+    const { token, password } = resetPasswordSchema.parse(req.body || {});
+    await authService.resetPassword(token, password, req.ip);
+    res.status(200).json({ message: 'Password updated successfully.' });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   register,
   login,
   getMe,
   updateMe,
   deleteMe,
+  forgotPassword,
+  resetPassword,
 };

@@ -3,7 +3,7 @@ import axios from 'axios';
 export const TOKEN_STORAGE_KEY = 'el_warcha_token';
 export const UNAUTHORIZED_EVENT = 'elwarcha:unauthorized';
 
-const API_BASE_URL =
+export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
 export function getStoredToken() {

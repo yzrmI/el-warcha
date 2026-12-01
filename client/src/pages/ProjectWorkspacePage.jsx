@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import apiClient, { getApiErrorMessage } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
+import { useRealtime } from '../hooks/useRealtime';
 import ProgressBar from '../components/ProgressBar';
 import EditProjectModal from '../components/EditProjectModal';
 import InviteMemberModal from '../components/InviteMemberModal';
@@ -24,6 +26,7 @@ export default function ProjectWorkspacePage() {
   const { projectId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const { t } = useTranslation();
+  const { token } = useAuth();
   const { language } = useLanguage();
   const { showSuccess, showError } = useToast();
   const navigate = useNavigate();
@@ -60,16 +63,16 @@ export default function ProjectWorkspacePage() {
   const deepLinkTaskId =
     Number.isInteger(rawTaskParam) && rawTaskParam > 0 ? rawTaskParam : null;
 
-  const loadProject = useCallback(async () => {
-    setLoading(true);
+  const loadProject = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const { data } = await apiClient.get(`/projects/${projectId}`);
       setProject(data);
     } catch (err) {
-      setError(getApiErrorMessage(err, t));
+      if (!silent) setError(getApiErrorMessage(err, t));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [projectId, t]);
 
@@ -102,9 +105,15 @@ export default function ProjectWorkspacePage() {
   }, [isLeader, loadSubmittedTasks, tasksRefreshKey]);
 
   const handleRefreshWorkspace = useCallback(async () => {
-    await loadProject();
+    await loadProject(true);
     setTasksRefreshKey((k) => k + 1);
   }, [loadProject]);
+
+  useRealtime({
+    token,
+    projectId: project?.id || null,
+    onWorkspaceUpdate: handleRefreshWorkspace,
+  });
 
   function handleSelectTab(tab) {
     setSearchParams({ tab }, { replace: true });
