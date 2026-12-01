@@ -9,6 +9,7 @@ import { formatDate } from '../utils/formatters';
 
 export default function MiniProjectsTab({
   projectId,
+  projectDescription = '',
   miniProjects,
   isLeader,
   onMiniProjectsChanged,
@@ -194,6 +195,7 @@ export default function MiniProjectsTab({
       <MiniProjectModal
         isOpen={isModalOpen}
         projectId={projectId}
+        projectDescription={projectDescription}
         miniProject={editingMiniProject}
         onClose={() => setIsModalOpen(false)}
         onSaved={() => onMiniProjectsChanged?.()}

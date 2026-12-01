@@ -21,7 +21,10 @@ function validateTokenParam(rawToken) {
 
 async function listInvitations(req, res, next) {
   try {
-    const invitations = await invitationService.listProjectInvitations(req.projectId);
+    const invitations = await invitationService.listProjectInvitations(
+      req.projectId,
+      req.get('origin')
+    );
     res.status(200).json(invitations);
   } catch (err) {
     next(err);
@@ -34,7 +37,8 @@ async function createInvitation(req, res, next) {
     const invitation = await invitationService.createInvitation(
       req.projectId,
       req.user.id,
-      payload
+      payload,
+      req.get('origin')
     );
     res.status(201).json(invitation);
   } catch (err) {

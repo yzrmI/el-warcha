@@ -538,6 +538,124 @@ paths:
         "200":
           description: Review saved and task status updated
 
+  /ai/projects/{projectId}/suggest-tasks:
+    post:
+      tags: [AI]
+      summary: Suggest non-duplicate tasks for a project (Leader only)
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                count: { type: integer, minimum: 1, maximum: 10, default: 5 }
+                focus: { type: string }
+                lang: { type: string, enum: [en, fr], default: en }
+      responses:
+        "200":
+          description: Suggested task drafts
+
+  /ai/rewrite:
+    post:
+      tags: [AI]
+      summary: Generate, rewrite, expand, or shorten a project, mini-project, or task description
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                targetType: { type: string, enum: [project, mini_project, task] }
+                mode: { type: string, enum: [generate, rewrite, expand, shorten] }
+                title: { type: string }
+                description: { type: string }
+                context: { type: string }
+                lang: { type: string, enum: [en, fr], default: en }
+      responses:
+        "200":
+          description: Generated description text
+
+  /ai/tasks/breakdown:
+    post:
+      tags: [AI]
+      summary: Generate checklist steps and acceptance criteria for a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string }
+                description: { type: string }
+                projectContext: { type: string }
+                lang: { type: string, enum: [en, fr], default: en }
+      responses:
+        "200":
+          description: Checklist and acceptance criteria
+
+  /ai/submissions/draft-review:
+    post:
+      tags: [AI]
+      summary: Draft approval or revision feedback for a task submission
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [taskTitle]
+              properties:
+                taskTitle: { type: string }
+                submissionNotes: { type: string }
+                decision: { type: string, enum: [ACCEPTED, REJECTED], default: REJECTED }
+                leaderNotes: { type: string }
+                lang: { type: string, enum: [en, fr], default: en }
+      responses:
+        "200":
+          description: Drafted review comment
+
+  /ai/keys/status:
+    get:
+      tags: [AI]
+      summary: Inspect masked AI key pool status (requires x-cron-secret / x-admin-secret)
+      security: []
+      parameters:
+        - name: x-cron-secret
+          in: header
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Key pool counts and masked key status list
+
+  /ai/keys/verify:
+    post:
+      tags: [AI]
+      summary: Probe AI keys and reset active status for verified keys (requires x-cron-secret / x-admin-secret)
+      security: []
+      parameters:
+        - name: x-cron-secret
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                includeInvalid: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Verification summary
+
 components:
   securitySchemes:
     BearerAuth:

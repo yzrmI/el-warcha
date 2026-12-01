@@ -161,3 +161,21 @@ CREATE TABLE audit_logs (
   CONSTRAINT fk_audit_user
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 10. AI API Key Pool & Quota Health Tracking
+CREATE TABLE IF NOT EXISTS ai_api_keys (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  label VARCHAR(64) NOT NULL,
+  api_key VARCHAR(255) NOT NULL,
+  key_hash CHAR(64) NOT NULL,
+  status ENUM('active', 'cooldown', 'exhausted', 'invalid') NOT NULL DEFAULT 'active',
+  cooldown_until DATETIME NULL,
+  daily_requests INT UNSIGNED NOT NULL DEFAULT 0,
+  consecutive_429 INT UNSIGNED NOT NULL DEFAULT 0,
+  last_used_at DATETIME NULL,
+  last_checked_at DATETIME NULL,
+  last_error VARCHAR(255) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_ai_key_hash (key_hash),
+  INDEX idx_ai_key_status (status, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

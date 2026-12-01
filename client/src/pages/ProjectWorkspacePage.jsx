@@ -400,6 +400,7 @@ export default function ProjectWorkspacePage() {
         {activeTab === 'tasks' && (
           <TasksTab
             projectId={project.id}
+            projectDescription={project.description || ''}
             members={members}
             miniProjects={miniProjects}
             isLeader={isLeader}
@@ -413,6 +414,7 @@ export default function ProjectWorkspacePage() {
         {activeTab === 'mini-projects' && (
           <MiniProjectsTab
             projectId={project.id}
+            projectDescription={project.description || ''}
             miniProjects={miniProjects}
             isLeader={isLeader}
             onMiniProjectsChanged={handleRefreshWorkspace}
@@ -460,6 +462,7 @@ export default function ProjectWorkspacePage() {
       {/* Deep-Link & Validation Queue Task Detail Modal */}
       <TaskDetailModal
         taskId={deepLinkTaskId}
+        projectDescription={project.description || ''}
         isOpen={Boolean(deepLinkTaskId)}
         isLeader={isLeader}
         onClose={handleCloseTaskDeepLink}

@@ -6,6 +6,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
 import TaskModal from './TaskModal';
 import TaskDetailModal from './TaskDetailModal';
+import AiTaskSuggestionsModal from './AiTaskSuggestionsModal';
 import {
   formatDate,
   getPriorityBadgeClasses,
@@ -26,6 +27,7 @@ function isTaskOverdue(task) {
 
 export default function TasksTab({
   projectId,
+  projectDescription = '',
   members,
   miniProjects,
   isLeader,
@@ -51,6 +53,7 @@ export default function TasksTab({
 
   // Modal / action state
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const [isAiSuggestOpen, setIsAiSuggestOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
   const [taskToDelete, setTaskToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -171,16 +174,29 @@ export default function TasksTab({
         </div>
 
         {isLeader && (
-          <button
-            type="button"
-            onClick={handleOpenCreate}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-semibold shadow-sm transition-colors self-start sm:self-auto"
-          >
-            <span className="material-icons text-base" aria-hidden="true">
-              add_task
-            </span>
-            <span>{t('workspace.tasks.new_button')}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={() => setIsAiSuggestOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-brand-accent/30 bg-blue-50 hover:bg-blue-100/70 text-brand-accent text-xs font-semibold shadow-sm transition-colors"
+            >
+              <span className="material-icons text-base" aria-hidden="true">
+                auto_awesome
+              </span>
+              <span>{t('ai.suggest_button')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleOpenCreate}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-semibold shadow-sm transition-colors"
+            >
+              <span className="material-icons text-base" aria-hidden="true">
+                add_task
+              </span>
+              <span>{t('workspace.tasks.new_button')}</span>
+            </button>
+          </div>
         )}
       </div>
 
@@ -527,6 +543,7 @@ export default function TasksTab({
       <TaskModal
         isOpen={isTaskModalOpen}
         projectId={projectId}
+        projectDescription={projectDescription}
         members={members}
         miniProjects={miniProjects}
         task={editingTask}
@@ -535,9 +552,21 @@ export default function TasksTab({
         onSaved={handleTaskSaved}
       />
 
+      {/* AI Task Suggestions Modal (LEADER only) */}
+      <AiTaskSuggestionsModal
+        isOpen={isAiSuggestOpen}
+        projectId={projectId}
+        members={members}
+        miniProjects={miniProjects}
+        defaultMiniProjectId={miniProjectFilter}
+        onClose={() => setIsAiSuggestOpen(false)}
+        onTasksCreated={handleTaskSaved}
+      />
+
       {/* Task Detail, Submission & Leader Review Modal */}
       <TaskDetailModal
         taskId={selectedTaskId}
+        projectDescription={projectDescription}
         isOpen={Boolean(selectedTaskId)}
         isLeader={isLeader}
         onClose={() => setSelectedTaskId(null)}

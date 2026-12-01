@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next';
 import apiClient, { getApiErrorMessage } from '../api/client';
 import { useToast } from '../context/ToastContext';
 import { datetimeLocalToIso, isoToDatetimeLocal } from '../utils/formatters';
+import AiTextAssistButton from './AiTextAssistButton';
 
 const PRIORITY_OPTIONS = ['LOW', 'MEDIUM', 'HIGH'];
 
 export default function TaskModal({
   isOpen,
   projectId,
+  projectDescription = '',
   members,
   miniProjects,
   task = null,
@@ -182,12 +184,22 @@ export default function TaskModal({
 
           {/* Description */}
           <div>
-            <label
-              htmlFor="task-description-input"
-              className="block text-sm font-medium text-brand-text mb-1"
-            >
-              {t('workspace.tasks.field_description')}
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label
+                htmlFor="task-description-input"
+                className="block text-sm font-medium text-brand-text"
+              >
+                {t('workspace.tasks.field_description')}
+              </label>
+              <AiTextAssistButton
+                targetType="task"
+                title={title}
+                value={description}
+                context={projectDescription}
+                onChange={setDescription}
+                disabled={submitting}
+              />
+            </div>
             <textarea
               id="task-description-input"
               rows={3}

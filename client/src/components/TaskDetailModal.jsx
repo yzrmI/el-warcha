@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import apiClient, { getApiErrorMessage } from '../api/client';
+import { aiApi } from '../api/ai';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
@@ -27,6 +28,7 @@ function isTaskOverdue(task) {
 
 export default function TaskDetailModal({
   taskId,
+  projectDescription = '',
   isOpen,
   isLeader,
   onClose,
@@ -50,6 +52,12 @@ export default function TaskDetailModal({
   const [reviewErrors, setReviewErrors] = useState({});
   const [reviewingId, setReviewingId] = useState(null);
 
+  // AI breakdown & review draft state
+  const [breakdown, setBreakdown] = useState(null);
+  const [breakdownLoading, setBreakdownLoading] = useState(false);
+  const [checkedSteps, setCheckedSteps] = useState({});
+  const [draftingReview, setDraftingReview] = useState(null);
+
   const loadTaskDetails = useCallback(async () => {
     if (!taskId) return;
     setLoading(true);
@@ -68,10 +76,14 @@ export default function TaskDetailModal({
     if (isOpen && taskId) {
       setReviewComments({});
       setReviewErrors({});
+      setBreakdown(null);
+      setCheckedSteps({});
       loadTaskDetails();
     } else if (!isOpen) {
       setTask(null);
       setError('');
+      setBreakdown(null);
+      setCheckedSteps({});
     }
   }, [isOpen, taskId, loadTaskDetails]);
 
@@ -164,6 +176,47 @@ export default function TaskDetailModal({
       showError(getApiErrorMessage(err, t));
     } finally {
       setReviewingId(null);
+    }
+  }
+
+  async function handleGenerateBreakdown() {
+    if (!task) return;
+    setBreakdownLoading(true);
+    try {
+      const data = await aiApi.breakdownTask({
+        title: task.title,
+        description: task.description || '',
+        projectContext: projectDescription,
+        lang: language === 'fr' ? 'fr' : 'en',
+      });
+      setBreakdown(data);
+      setCheckedSteps({});
+    } catch (err) {
+      showError(getApiErrorMessage(err, t));
+    } finally {
+      setBreakdownLoading(false);
+    }
+  }
+
+  async function handleDraftReview(submission, decision) {
+    if (!task) return;
+    setDraftingReview({ id: submission.id, decision });
+    try {
+      const { text } = await aiApi.draftReviewFeedback({
+        taskTitle: task.title,
+        submissionNotes: submission.comment || '',
+        decision,
+        leaderNotes: reviewComments[submission.id] || '',
+        lang: language === 'fr' ? 'fr' : 'en',
+      });
+      if (text) {
+        setReviewComments((prev) => ({ ...prev, [submission.id]: text }));
+        setReviewErrors((prev) => ({ ...prev, [submission.id]: undefined }));
+      }
+    } catch (err) {
+      showError(getApiErrorMessage(err, t));
+    } finally {
+      setDraftingReview(null);
     }
   }
 
@@ -324,13 +377,101 @@ export default function TaskDetailModal({
 
                 {/* Description */}
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1">
-                    {t('submissions.description_label')}
-                  </h3>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-brand-muted">
+                      {t('submissions.description_label')}
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={handleGenerateBreakdown}
+                      disabled={breakdownLoading}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-brand-accent/30 bg-blue-50 hover:bg-blue-100/70 text-brand-accent text-xs font-semibold disabled:opacity-60 transition-colors"
+                    >
+                      <span className="material-icons text-sm" aria-hidden="true">
+                        auto_awesome
+                      </span>
+                      <span>
+                        {breakdownLoading
+                          ? t('ai.generating')
+                          : t('ai.breakdown_button')}
+                      </span>
+                    </button>
+                  </div>
                   <p className="text-sm text-brand-text whitespace-pre-wrap leading-relaxed">
                     {task.description || t('submissions.no_description')}
                   </p>
                 </div>
+
+                {/* AI Task Breakdown & Acceptance Criteria */}
+                {breakdown && (
+                  <div className="rounded-xl border border-brand-accent/30 bg-white p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-xs font-bold uppercase tracking-wide text-brand-accent flex items-center gap-1.5">
+                        <span className="material-icons text-base" aria-hidden="true">
+                          checklist
+                        </span>
+                        <span>{t('ai.breakdown_title')}</span>
+                      </h4>
+                      <button
+                        type="button"
+                        onClick={() => setBreakdown(null)}
+                        aria-label={t('common.close')}
+                        className="text-xs text-brand-muted hover:text-brand-text"
+                      >
+                        <span className="material-icons text-base" aria-hidden="true">
+                          close
+                        </span>
+                      </button>
+                    </div>
+
+                    {breakdown.checklist?.length > 0 && (
+                      <div className="space-y-1.5">
+                        <p className="text-xs font-semibold text-brand-text">
+                          {t('ai.breakdown_steps')}
+                        </p>
+                        <ul className="space-y-1.5">
+                          {breakdown.checklist.map((step, idx) => (
+                            <li key={idx} className="flex items-start gap-2 text-xs sm:text-sm">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(checkedSteps[idx])}
+                                onChange={(e) =>
+                                  setCheckedSteps((prev) => ({
+                                    ...prev,
+                                    [idx]: e.target.checked,
+                                  }))
+                                }
+                                className="mt-1 h-4 w-4 rounded border-brand-border text-brand-primary focus:ring-brand-accent"
+                              />
+                              <span
+                                className={
+                                  checkedSteps[idx]
+                                    ? 'line-through text-brand-muted'
+                                    : 'text-brand-text'
+                                }
+                              >
+                                {step}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {breakdown.acceptance_criteria?.length > 0 && (
+                      <div className="space-y-1.5 pt-2 border-t border-brand-border/60">
+                        <p className="text-xs font-semibold text-brand-text">
+                          {t('ai.acceptance_criteria')}
+                        </p>
+                        <ul className="list-disc list-inside space-y-1 text-xs sm:text-sm text-brand-muted">
+                          {breakdown.acceptance_criteria.map((criterion, idx) => (
+                            <li key={idx}>{criterion}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Status Banners */}
@@ -525,12 +666,48 @@ export default function TaskDetailModal({
                               </h4>
 
                               <div>
-                                <label
-                                  htmlFor={`review-comment-${sub.id}`}
-                                  className="block text-xs font-medium text-brand-text mb-1"
-                                >
-                                  {t('submissions.review_comment_label')}
-                                </label>
+                                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                  <label
+                                    htmlFor={`review-comment-${sub.id}`}
+                                    className="block text-xs font-medium text-brand-text"
+                                  >
+                                    {t('submissions.review_comment_label')}
+                                  </label>
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <button
+                                      type="button"
+                                      disabled={Boolean(draftingReview) || isReviewingThis}
+                                      onClick={() => handleDraftReview(sub, 'ACCEPTED')}
+                                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-green-200 bg-green-50 hover:bg-green-100/70 text-status-success text-[11px] font-semibold disabled:opacity-60 transition-colors"
+                                    >
+                                      <span className="material-icons text-xs" aria-hidden="true">
+                                        auto_awesome
+                                      </span>
+                                      <span>
+                                        {draftingReview?.id === sub.id &&
+                                        draftingReview?.decision === 'ACCEPTED'
+                                          ? t('ai.generating')
+                                          : t('ai.draft_accept')}
+                                      </span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={Boolean(draftingReview) || isReviewingThis}
+                                      onClick={() => handleDraftReview(sub, 'REJECTED')}
+                                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-brand-accent/30 bg-blue-50 hover:bg-blue-100/70 text-brand-accent text-[11px] font-semibold disabled:opacity-60 transition-colors"
+                                    >
+                                      <span className="material-icons text-xs" aria-hidden="true">
+                                        auto_awesome
+                                      </span>
+                                      <span>
+                                        {draftingReview?.id === sub.id &&
+                                        draftingReview?.decision === 'REJECTED'
+                                          ? t('ai.generating')
+                                          : t('ai.draft_reject')}
+                                      </span>
+                                    </button>
+                                  </div>
+                                </div>
                                 <textarea
                                   id={`review-comment-${sub.id}`}
                                   rows={2}

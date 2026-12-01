@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import apiClient, { getApiErrorMessage } from '../api/client';
 import { useToast } from '../context/ToastContext';
 import { datetimeLocalToIso } from '../utils/formatters';
+import AiTextAssistButton from './AiTextAssistButton';
 
 export default function CreateProjectModal({ isOpen, onClose, onCreated }) {
   const { t } = useTranslation();
@@ -130,12 +131,21 @@ export default function CreateProjectModal({ isOpen, onClose, onCreated }) {
           </div>
 
           <div>
-            <label
-              htmlFor="project-description"
-              className="block text-sm font-medium text-brand-text mb-1"
-            >
-              {t('projects.field_description')}
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label
+                htmlFor="project-description"
+                className="block text-sm font-medium text-brand-text"
+              >
+                {t('projects.field_description')}
+              </label>
+              <AiTextAssistButton
+                targetType="project"
+                title={title}
+                value={description}
+                onChange={setDescription}
+                disabled={submitting}
+              />
+            </div>
             <textarea
               id="project-description"
               rows={3}

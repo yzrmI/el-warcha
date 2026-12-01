@@ -4,7 +4,7 @@ const { generateInviteToken, buildInviteUrl } = require('../utils/tokenGenerator
 const { addDaysToNowMysql } = require('../utils/dateUtils');
 const { createNotification } = require('../utils/notificationHelper');
 
-function formatInvitationRow(row) {
+function formatInvitationRow(row, clientOrigin = '') {
   return {
     id: row.id,
     project_id: row.project_id,
@@ -12,7 +12,7 @@ function formatInvitationRow(row) {
     inviter_name: row.inviter_name,
     email: row.email,
     token: row.token,
-    invite_url: buildInviteUrl(row.token),
+    invite_url: buildInviteUrl(row.token, clientOrigin),
     role: row.role,
     status: row.status,
     expires_at: row.expires_at,
@@ -31,7 +31,7 @@ async function expireStaleProjectInvitations(projectId) {
   );
 }
 
-async function listProjectInvitations(projectId) {
+async function listProjectInvitations(projectId, clientOrigin = '') {
   await expireStaleProjectInvitations(projectId);
 
   const [rows] = await pool.execute(
@@ -53,13 +53,14 @@ async function listProjectInvitations(projectId) {
     [projectId]
   );
 
-  return rows.map(formatInvitationRow);
+  return rows.map((row) => formatInvitationRow(row, clientOrigin));
 }
 
 async function createInvitation(
   projectId,
   inviterUserId,
-  { email = null, role = 'MEMBER', expires_in_days = 7 }
+  { email = null, role = 'MEMBER', expires_in_days = 7 },
+  clientOrigin = ''
 ) {
   await expireStaleProjectInvitations(projectId);
 
@@ -158,7 +159,7 @@ async function createInvitation(
     [result.insertId]
   );
 
-  return formatInvitationRow(rows[0]);
+  return formatInvitationRow(rows[0], clientOrigin);
 }
 
 async function getInvitationByToken(token) {

@@ -141,6 +141,11 @@
     "INVITATION_NOT_PENDING": "Cette invitation n'est plus active.",
     "INVITATION_EMAIL_MISMATCH": "Cette invitation a été envoyée à une autre adresse e-mail.",
     "ALREADY_PROJECT_MEMBER": "Vous êtes déjà membre de ce projet.",
+    "AI_NOT_CONFIGURED": "L'assistant IA n'est pas encore configuré sur le serveur.",
+    "AI_RATE_LIMIT_EXCEEDED": "Trop de requêtes IA. Veuillez patienter une minute avant de réessayer.",
+    "AI_PROVIDER_ERROR": "L'assistant IA n'a pas pu joindre le modèle. Veuillez réessayer.",
+    "AI_INVALID_RESPONSE": "L'assistant IA a renvoyé un format inattendu. Veuillez réessayer.",
+    "AI_KEYS_EXHAUSTED": "Le quota IA est temporairement épuisé sur toutes les clés. Veuillez réessayer plus tard.",
     "INVITATION_ALREADY_EXISTS": "Une invitation en attente existe déjà pour cette adresse e-mail.",
     "CANNOT_DECLINE_SHAREABLE_LINK": "Un lien d'invitation partageable ne peut pas être décliné.",
     "PROJECT_NOT_FOUND": "Projet introuvable.",
@@ -407,5 +412,32 @@
     "delete_confirm_mismatch": "L'adresse e-mail saisie ne correspond pas à votre compte.",
     "deleting": "Suppression...",
     "delete_success": "Votre compte a été supprimé conformément au RGPD."
+  },
+  "ai": {
+    "generate": "Rédiger (IA)",
+    "improve": "Améliorer (IA)",
+    "generating": "Génération...",
+    "undo": "Annuler",
+    "actions": {
+      "rewrite": "Reformuler clairement",
+      "expand": "Développer les détails",
+      "shorten": "Raccourcir"
+    },
+    "suggest_button": "Suggérer des tâches (IA)",
+    "suggest_tasks_title": "Suggestions de tâches IA",
+    "focus_placeholder": "Axe optionnel (ex. : authentification, tests, interface)...",
+    "task_count_label": "Nombre de suggestions",
+    "count_option": "{{count}} tâches",
+    "generate_suggestions": "Générer",
+    "empty_prompt": "Cliquez sur Générer pour proposer des tâches à partir de la description et des tâches existantes du projet.",
+    "saving": "Création...",
+    "add_selected": "Ajouter la sélection ({{count}})",
+    "bulk_create_success": "{{count}} tâche(s) créée(s) !",
+    "breakdown_button": "Découper (IA)",
+    "breakdown_title": "Découpage IA & Critères d'acceptation",
+    "breakdown_steps": "Étapes actionnables",
+    "acceptance_criteria": "Critères d'acceptation",
+    "draft_accept": "Brouillon approbation (IA)",
+    "draft_reject": "Brouillon révision (IA)"
   }
 }

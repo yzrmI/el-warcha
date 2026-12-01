@@ -93,6 +93,12 @@ export default function InviteMemberModal({ isOpen, projectId, onClose, onCreate
     }
   }
 
+  const resolvedInviteUrl = createdInvite
+    ? createdInvite.token
+      ? `${window.location.origin}/invite/${createdInvite.token}`
+      : createdInvite.invite_url
+    : '';
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50"
@@ -139,14 +145,14 @@ export default function InviteMemberModal({ isOpen, projectId, onClose, onCreate
                 <input
                   type="text"
                   readOnly
-                  value={createdInvite.invite_url}
+                  value={resolvedInviteUrl}
                   onFocus={(e) => e.target.select()}
                   aria-label={t('workspace.invite_modal.share_link_ready')}
                   className="flex-1 px-3 py-2 rounded-lg border border-brand-border bg-brand-bg text-xs font-mono text-brand-text"
                 />
                 <button
                   type="button"
-                  onClick={() => handleCopyUrl(createdInvite.invite_url)}
+                  onClick={() => handleCopyUrl(resolvedInviteUrl)}
                   className="px-3.5 py-2 rounded-lg bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors"
                 >
                   <span className="material-icons text-base" aria-hidden="true">

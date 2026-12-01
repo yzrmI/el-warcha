@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next';
 import apiClient, { getApiErrorMessage } from '../api/client';
 import { useToast } from '../context/ToastContext';
 import { datetimeLocalToIso, isoToDatetimeLocal } from '../utils/formatters';
+import AiTextAssistButton from './AiTextAssistButton';
 
 export default function MiniProjectModal({
   isOpen,
   projectId,
+  projectDescription = '',
   miniProject = null,
   onClose,
   onSaved,
@@ -143,12 +145,22 @@ export default function MiniProjectModal({
           </div>
 
           <div>
-            <label
-              htmlFor="mini-project-description"
-              className="block text-sm font-medium text-brand-text mb-1"
-            >
-              {t('workspace.mini_projects.field_description')}
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label
+                htmlFor="mini-project-description"
+                className="block text-sm font-medium text-brand-text"
+              >
+                {t('workspace.mini_projects.field_description')}
+              </label>
+              <AiTextAssistButton
+                targetType="mini_project"
+                title={title}
+                value={description}
+                context={projectDescription}
+                onChange={setDescription}
+                disabled={submitting}
+              />
+            </div>
             <textarea
               id="mini-project-description"
               rows={3}

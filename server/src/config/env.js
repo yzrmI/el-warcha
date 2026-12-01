@@ -26,6 +26,14 @@ const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   uploadDir: process.env.UPLOAD_DIR || 'uploads',
   maxFileSizeMb: Number(process.env.MAX_FILE_SIZE_MB) || 10,
+  ai: {
+    provider: (process.env.AI_PROVIDER || 'gemini').toLowerCase(),
+    apiKey: process.env.AI_API_KEY || '',
+    geminiApiKeys: process.env.GEMINI_API_KEYS || '',
+    model: process.env.AI_MODEL || 'gemini-2.5-flash',
+    baseUrl: (process.env.AI_BASE_URL || 'http://localhost:11434/v1').replace(/\/+$/, ''),
+    adminSecret: process.env.AI_ADMIN_SECRET || '',
+  },
 };
 
 module.exports = env;

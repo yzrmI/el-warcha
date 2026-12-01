@@ -8,6 +8,7 @@ const YAML = require('yamljs');
 
 const env = require('./config/env');
 const { testConnection } = require('./config/db');
+const aiKeyManager = require('./services/aiKeyManager');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
@@ -30,6 +31,7 @@ const {
 } = require('./routes/submissionRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
+const aiRoutes = require('./routes/aiRoutes');
 
 const app = express();
 
@@ -111,6 +113,7 @@ app.use('/api/tasks', taskSubmissionRoutes);
 app.use('/api/submissions', submissionRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/ai', aiRoutes);
 
 // 7. 404 & global error handling (must remain last)
 app.use(notFoundHandler);
@@ -120,6 +123,9 @@ async function startServer() {
   try {
     await testConnection();
     console.log(`[DB] Connected to MySQL database "${env.db.database}"`);
+
+    await aiKeyManager.syncKeysFromEnv();
+    aiKeyManager.startDailyKeyResetScheduler();
 
     app.listen(env.port, () => {
       console.log(`[Server] El warcha API running at http://localhost:${env.port}/api`);

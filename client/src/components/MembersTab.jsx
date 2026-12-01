@@ -289,7 +289,13 @@ export default function MembersTab({
                   {inv.status === 'PENDING' && (
                     <button
                       type="button"
-                      onClick={() => handleCopyInviteUrl(inv.invite_url)}
+                      onClick={() =>
+                        handleCopyInviteUrl(
+                          inv.token
+                            ? `${window.location.origin}/invite/${inv.token}`
+                            : inv.invite_url
+                        )
+                      }
                       className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-brand-border text-xs font-semibold text-brand-text hover:bg-brand-bg transition-colors self-start sm:self-center shrink-0"
                     >
                       <span className="material-icons text-sm text-brand-primary" aria-hidden="true">

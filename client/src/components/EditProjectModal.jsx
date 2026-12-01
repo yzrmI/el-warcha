@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import apiClient, { getApiErrorMessage } from '../api/client';
 import { useToast } from '../context/ToastContext';
 import { datetimeLocalToIso, isoToDatetimeLocal } from '../utils/formatters';
+import AiTextAssistButton from './AiTextAssistButton';
 
 const PROJECT_STATUSES = ['ACTIVE', 'COMPLETED', 'ARCHIVED'];
 
@@ -129,12 +130,21 @@ export default function EditProjectModal({ isOpen, project, onClose, onUpdated }
           </div>
 
           <div>
-            <label
-              htmlFor="edit-project-description"
-              className="block text-sm font-medium text-brand-text mb-1"
-            >
-              {t('projects.field_description')}
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label
+                htmlFor="edit-project-description"
+                className="block text-sm font-medium text-brand-text"
+              >
+                {t('projects.field_description')}
+              </label>
+              <AiTextAssistButton
+                targetType="project"
+                title={title}
+                value={description}
+                onChange={setDescription}
+                disabled={submitting}
+              />
+            </div>
             <textarea
               id="edit-project-description"
               rows={3}

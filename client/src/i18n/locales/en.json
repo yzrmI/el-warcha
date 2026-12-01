@@ -141,6 +141,11 @@
     "INVITATION_NOT_PENDING": "This invitation is no longer active.",
     "INVITATION_EMAIL_MISMATCH": "This invitation was sent to a different email address.",
     "ALREADY_PROJECT_MEMBER": "You are already a member of this project.",
+    "AI_NOT_CONFIGURED": "AI assistant is not configured on the server yet.",
+    "AI_RATE_LIMIT_EXCEEDED": "Too many AI requests. Please wait a minute and try again.",
+    "AI_PROVIDER_ERROR": "AI assistant could not reach the model provider. Please try again.",
+    "AI_INVALID_RESPONSE": "AI assistant returned an unexpected format. Please try again.",
+    "AI_KEYS_EXHAUSTED": "AI quota is temporarily exhausted across all keys. Please try again later.",
     "INVITATION_ALREADY_EXISTS": "An active pending invitation already exists for this email.",
     "CANNOT_DECLINE_SHAREABLE_LINK": "Shareable invite links cannot be declined.",
     "PROJECT_NOT_FOUND": "Project not found.",
@@ -407,5 +412,32 @@
     "delete_confirm_mismatch": "The entered email address does not match your account.",
     "deleting": "Deleting...",
     "delete_success": "Your account has been deleted in accordance with GDPR."
+  },
+  "ai": {
+    "generate": "AI Write",
+    "improve": "AI Improve",
+    "generating": "Thinking...",
+    "undo": "Undo",
+    "actions": {
+      "rewrite": "Rewrite clearly",
+      "expand": "Expand with details",
+      "shorten": "Make shorter"
+    },
+    "suggest_button": "AI Suggest Tasks",
+    "suggest_tasks_title": "AI Task Suggestions",
+    "focus_placeholder": "Optional focus (e.g. backend auth, testing, UI polish)...",
+    "task_count_label": "Number of suggestions",
+    "count_option": "{{count}} tasks",
+    "generate_suggestions": "Generate",
+    "empty_prompt": "Click Generate to propose tasks based on your project description and existing tasks.",
+    "saving": "Creating tasks...",
+    "add_selected": "Add {{count}} selected",
+    "bulk_create_success": "{{count}} task(s) created!",
+    "breakdown_button": "AI Breakdown",
+    "breakdown_title": "AI Task Breakdown & Acceptance Criteria",
+    "breakdown_steps": "Actionable Steps",
+    "acceptance_criteria": "Acceptance Criteria",
+    "draft_accept": "AI Draft Approval",
+    "draft_reject": "AI Draft Revision"
   }
 }
