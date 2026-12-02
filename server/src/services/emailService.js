@@ -3,6 +3,25 @@ const env = require('../config/env');
 
 let cachedTransporter = null;
 
+/**
+ * Parses a "Display Name <email@domain>" or plain "email@domain" string.
+ */
+function parseFromAddress(rawFrom) {
+  const cleaned = String(rawFrom || '').replace(/^["']+|["']+$/g, '').trim();
+  const angleMatch = cleaned.match(/^(.*?)<([^<>@\s]+@[^<>@\s]+)>$/);
+  if (angleMatch) {
+    return {
+      name: angleMatch[1].replace(/^["']+|["']+$/g, '').trim() || 'El Warcha',
+      email: angleMatch[2].trim(),
+    };
+  }
+  const emailMatch = cleaned.match(/([^\s<>]+@[^\s<>]+)/);
+  if (emailMatch) {
+    return { name: 'El Warcha', email: emailMatch[1].trim() };
+  }
+  return { name: 'El Warcha', email: env.smtp.user || 'no-reply@el-warcha.app' };
+}
+
 function getTransporter() {
   if (!env.smtp.host) return null;
   if (!cachedTransporter) {
@@ -10,6 +29,9 @@ function getTransporter() {
       host: env.smtp.host,
       port: env.smtp.port,
       secure: env.smtp.port === 465,
+      connectionTimeout: 6000,
+      greetingTimeout: 6000,
+      socketTimeout: 8000,
       auth:
         env.smtp.user || env.smtp.pass
           ? {
@@ -31,22 +53,93 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+async function sendViaBrevo({ to, subject, html, text }) {
+  const sender = parseFromAddress(env.smtp.from);
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      'api-key': env.emailApi.brevoApiKey,
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({
+      sender,
+      to: [{ email: to }],
+      subject,
+      htmlContent: html,
+      textContent: text,
+    }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    throw new Error(`Brevo API error ${res.status}: ${body.slice(0, 200)}`);
+  }
+}
+
+async function sendViaResend({ to, subject, html, text }) {
+  const sender = parseFromAddress(env.smtp.from);
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.emailApi.resendApiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: `${sender.name} <${sender.email}>`,
+      to: [to],
+      subject,
+      html,
+      text,
+    }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    throw new Error(`Resend API error ${res.status}: ${body.slice(0, 200)}`);
+  }
+}
+
 async function sendMail({ to, subject, html, text }) {
+  if (env.emailApi.brevoApiKey) {
+    await sendViaBrevo({ to, subject, html, text });
+    return { skipped: false, transport: 'brevo' };
+  }
+
+  if (env.emailApi.resendApiKey) {
+    await sendViaResend({ to, subject, html, text });
+    return { skipped: false, transport: 'resend' };
+  }
+
   const transporter = getTransporter();
   if (!transporter) {
-    console.warn('[emailService] SMTP_HOST not configured. Skipped email to:', to);
+    console.warn('[emailService] No email transport configured. Skipped email to:', to);
     return { skipped: true };
   }
 
-  await transporter.sendMail({
-    from: env.smtp.from,
+  const sender = parseFromAddress(env.smtp.from);
+  const sendPromise = transporter.sendMail({
+    from: `"${sender.name}" <${sender.email}>`,
     to,
     subject,
     text,
     html,
   });
+  sendPromise.catch(() => {});
 
-  return { skipped: false };
+  let timer;
+  try {
+    await Promise.race([
+      sendPromise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('SMTP send timed out after 8000ms')), 8000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+
+  return { skipped: false, transport: 'smtp' };
 }
 
 async function sendPasswordResetEmail({ to, name, resetUrl }) {

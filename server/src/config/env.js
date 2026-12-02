@@ -10,6 +10,14 @@ for (const key of requiredVars) {
   }
 }
 
+function stripWrappingQuotes(value) {
+  const s = String(value || '').trim();
+  if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
+    return s.slice(1, -1).trim();
+  }
+  return s;
+}
+
 const env = {
   port: Number(process.env.PORT) || 5000,
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -35,11 +43,15 @@ const env = {
     adminSecret: process.env.AI_ADMIN_SECRET || '',
   },
   smtp: {
-    host: process.env.SMTP_HOST || '',
+    host: stripWrappingQuotes(process.env.SMTP_HOST),
     port: Number(process.env.SMTP_PORT) || 587,
-    user: process.env.SMTP_USER || '',
-    pass: process.env.SMTP_PASS || '',
-    from: process.env.SMTP_FROM || process.env.SMTP_USER || 'no-reply@el-warcha.app',
+    user: stripWrappingQuotes(process.env.SMTP_USER),
+    pass: stripWrappingQuotes(process.env.SMTP_PASS),
+    from: stripWrappingQuotes(process.env.SMTP_FROM) || stripWrappingQuotes(process.env.SMTP_USER) || 'no-reply@el-warcha.app',
+  },
+  emailApi: {
+    brevoApiKey: stripWrappingQuotes(process.env.BREVO_API_KEY),
+    resendApiKey: stripWrappingQuotes(process.env.RESEND_API_KEY),
   },
 };
 
