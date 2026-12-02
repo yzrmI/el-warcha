@@ -240,6 +240,8 @@
       "invitations_title": "Invitations du projet",
       "no_invitations": "Aucune invitation envoyée pour le moment.",
       "copy_link": "Copier le lien",
+      "qr_code": "Code QR",
+      "qr_modal_title": "Code QR d'invitation",
       "link_copied": "Lien d'invitation copié dans le presse-papiers !",
       "copy_failed": "Impossible de copier automatiquement. Copiez le lien manuellement.",
       "open_link_label": "Lien partageable ouvert",
@@ -259,6 +261,8 @@
       "submit_link": "Générer le lien",
       "created_success": "Invitation créée avec succès !",
       "share_link_ready": "Lien d'invitation prêt à être partagé :",
+      "qr_scan_hint": "Scannez ce code QR avec un téléphone pour obtenir le lien d'invitation.",
+      "download_qr": "Télécharger le QR (PNG)",
       "create_another": "Créer une autre invitation",
       "validation_email": "Veuillez saisir une adresse e-mail valide.",
       "validation_days": "La durée doit être comprise entre 1 et 30 jours."

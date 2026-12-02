@@ -240,6 +240,8 @@
       "invitations_title": "Project invitations",
       "no_invitations": "No invitations created yet.",
       "copy_link": "Copy link",
+      "qr_code": "QR Code",
+      "qr_modal_title": "Invitation QR Code",
       "link_copied": "Invitation link copied to clipboard!",
       "copy_failed": "Could not copy automatically. Please copy the link manually.",
       "open_link_label": "Open shareable link",
@@ -259,6 +261,8 @@
       "submit_link": "Generate invite link",
       "created_success": "Invitation created successfully!",
       "share_link_ready": "Your invitation link is ready to share:",
+      "qr_scan_hint": "Scan this QR code with a phone camera to get the invite link.",
+      "download_qr": "Download QR (PNG)",
       "create_another": "Create another invitation",
       "validation_email": "Please enter a valid email address.",
       "validation_days": "Expiration must be between 1 and 30 days."

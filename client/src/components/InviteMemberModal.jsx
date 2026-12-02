@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import apiClient, { getApiErrorMessage } from '../api/client';
 import { useToast } from '../context/ToastContext';
+import { CopyInviteLinkRow, InviteQrCodePanel, resolveInviteUrl } from './InviteQrCode';
 
 export default function InviteMemberModal({ isOpen, projectId, onClose, onCreated }) {
   const { t } = useTranslation();
@@ -93,11 +94,7 @@ export default function InviteMemberModal({ isOpen, projectId, onClose, onCreate
     }
   }
 
-  const resolvedInviteUrl = createdInvite
-    ? createdInvite.token
-      ? `${window.location.origin}/invite/${createdInvite.token}`
-      : createdInvite.invite_url
-    : '';
+  const resolvedInviteUrl = resolveInviteUrl(createdInvite);
 
   return (
     <div
@@ -141,26 +138,9 @@ export default function InviteMemberModal({ isOpen, projectId, onClose, onCreate
                 <span>{t('workspace.invite_modal.share_link_ready')}</span>
               </div>
 
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  readOnly
-                  value={resolvedInviteUrl}
-                  onFocus={(e) => e.target.select()}
-                  aria-label={t('workspace.invite_modal.share_link_ready')}
-                  className="flex-1 px-3 py-2 rounded-lg border border-brand-border bg-brand-bg text-xs font-mono text-brand-text"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleCopyUrl(resolvedInviteUrl)}
-                  className="px-3.5 py-2 rounded-lg bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors"
-                >
-                  <span className="material-icons text-base" aria-hidden="true">
-                    content_copy
-                  </span>
-                  <span>{t('workspace.members.copy_link')}</span>
-                </button>
-              </div>
+              <CopyInviteLinkRow url={resolvedInviteUrl} onCopyUrl={handleCopyUrl} />
+
+              <InviteQrCodePanel url={resolvedInviteUrl} size={176} />
 
               <div className="pt-2 flex items-center justify-end gap-3">
                 <button

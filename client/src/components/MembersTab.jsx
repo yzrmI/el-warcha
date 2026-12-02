@@ -9,6 +9,7 @@ import {
   getRoleBadgeClasses,
   getStatusBadgeClasses,
 } from '../utils/formatters';
+import { InviteQrCodeModal, resolveInviteUrl } from './InviteQrCode';
 
 function getInitials(fullName) {
   if (!fullName) return '?';
@@ -38,6 +39,7 @@ export default function MembersTab({
   const [updatingUserId, setUpdatingUserId] = useState(null);
   const [memberToRemove, setMemberToRemove] = useState(null);
   const [removing, setRemoving] = useState(false);
+  const [qrInvite, setQrInvite] = useState(null);
 
   const loadInvitations = useCallback(async () => {
     if (!isLeader) {
@@ -287,22 +289,28 @@ export default function MembersTab({
                   </div>
 
                   {inv.status === 'PENDING' && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleCopyInviteUrl(
-                          inv.token
-                            ? `${window.location.origin}/invite/${inv.token}`
-                            : inv.invite_url
-                        )
-                      }
-                      className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-brand-border text-xs font-semibold text-brand-text hover:bg-brand-bg transition-colors self-start sm:self-center shrink-0"
-                    >
-                      <span className="material-icons text-sm text-brand-primary" aria-hidden="true">
-                        content_copy
-                      </span>
-                      <span>{t('workspace.members.copy_link')}</span>
-                    </button>
+                    <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setQrInvite(inv)}
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-brand-border text-xs font-semibold text-brand-text hover:bg-brand-bg transition-colors"
+                      >
+                        <span className="material-icons text-sm text-brand-primary" aria-hidden="true">
+                          qr_code_2
+                        </span>
+                        <span>{t('workspace.members.qr_code')}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyInviteUrl(resolveInviteUrl(inv))}
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-brand-border text-xs font-semibold text-brand-text hover:bg-brand-bg transition-colors"
+                      >
+                        <span className="material-icons text-sm text-brand-primary" aria-hidden="true">
+                          content_copy
+                        </span>
+                        <span>{t('workspace.members.copy_link')}</span>
+                      </button>
+                    </div>
                   )}
                 </li>
               ))}
@@ -310,6 +318,13 @@ export default function MembersTab({
           )}
         </section>
       )}
+
+      {/* Invitation QR Code Modal */}
+      <InviteQrCodeModal
+        invite={qrInvite}
+        onClose={() => setQrInvite(null)}
+        onCopyUrl={handleCopyInviteUrl}
+      />
 
       {/* Remove Member Confirmation Modal */}
       {memberToRemove && (
