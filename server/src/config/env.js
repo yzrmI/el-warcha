@@ -38,7 +38,7 @@ const env = {
     provider: (process.env.AI_PROVIDER || 'gemini').toLowerCase(),
     apiKey: process.env.AI_API_KEY || '',
     geminiApiKeys: process.env.GEMINI_API_KEYS || '',
-    model: process.env.AI_MODEL || 'gemini-2.5-flash',
+    model: process.env.AI_MODEL || 'gemini-3.5-flash-lite',
     baseUrl: (process.env.AI_BASE_URL || 'http://localhost:11434/v1').replace(/\/+$/, ''),
     adminSecret: process.env.AI_ADMIN_SECRET || '',
   },

@@ -5,6 +5,7 @@ const env = require('../config/env');
 
 const RPM_COOLDOWN_SECONDS = 65;
 const TRANSIENT_COOLDOWN_SECONDS = 15;
+const FALLBACK_GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3-flash-preview'];
 
 let poolTableReady = false;
 let schedulerStarted = false;
@@ -151,6 +152,24 @@ async function recordSuccess(keyId) {
 /**
  * Classify Gemini API error responses into invalid, exhausted, cooldown, or transient.
  */
+function getCandidateModels(primaryModel = env.ai.model) {
+  const normalized = (primaryModel || '').trim();
+  return [...new Set([normalized, ...FALLBACK_GEMINI_MODELS].filter(Boolean))];
+}
+
+function isModelNotFoundError(status, bodyText = '') {
+  const text = String(bodyText || '').toLowerCase();
+  return (
+    status === 404 ||
+    text.includes('not_found') ||
+    text.includes('no longer available') ||
+    (text.includes('models/') && text.includes('not found'))
+  );
+}
+
+/**
+ * Distinguish permanent invalid keys, per-minute rate limits, daily quota exhaustion, and retired models.
+ */
 function classifyGeminiError(status, bodyText = '') {
   const text = String(bodyText || '').toLowerCase();
 
@@ -174,12 +193,24 @@ function classifyGeminiError(status, bodyText = '') {
     return looksDaily ? 'exhausted' : 'cooldown';
   }
 
+  if (isModelNotFoundError(status, bodyText)) {
+    return 'model_not_found';
+  }
+
   return 'transient';
 }
 
 async function recordFailure(keyId, status, bodyText) {
   const kind = classifyGeminiError(status, bodyText);
   const shortError = `[${status}] ${String(bodyText || '').slice(0, 220)}`;
+
+  if (kind === 'model_not_found') {
+    await pool.query(
+      'UPDATE ai_api_keys SET last_error = ?, last_checked_at = NOW() WHERE id = ?',
+      [shortError, keyId]
+    );
+    return kind;
+  }
 
   if (kind === 'invalid') {
     await pool.query(
@@ -249,23 +280,35 @@ async function recordFailure(keyId, status, bodyText) {
 /**
  * Send a minimal 1-token request to verify that generateContent quota is open.
  */
-async function probeKey(apiKey) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    env.ai.model
-  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+async function probeKey(apiKey, model = env.ai.model) {
+  const candidateModels = getCandidateModels(model);
+  let lastFailure = { ok: false, status: 500, text: 'No Gemini model configured' };
 
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: 'ok' }] }],
-      generationConfig: { maxOutputTokens: 1, temperature: 0 },
-    }),
-  });
+  for (const candidateModel of candidateModels) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      candidateModel
+    )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-  if (res.ok) return { ok: true, status: res.status };
-  const text = await res.text();
-  return { ok: false, status: res.status, text };
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(10000),
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: 'ok' }] }],
+        generationConfig: { maxOutputTokens: 1, temperature: 0 },
+      }),
+    });
+
+    if (res.ok) return { ok: true, status: res.status, model: candidateModel };
+    const text = await res.text();
+    lastFailure = { ok: false, status: res.status, text };
+
+    if (!isModelNotFoundError(res.status, text)) {
+      return lastFailure;
+    }
+  }
+
+  return lastFailure;
 }
 
 /**
@@ -379,4 +422,6 @@ module.exports = {
   verifyAndResetKeys,
   getPoolStatus,
   startDailyKeyResetScheduler,
+  getCandidateModels,
+  isModelNotFoundError,
 };
