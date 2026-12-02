@@ -100,7 +100,48 @@ async function sendViaResend({ to, subject, html, text }) {
   }
 }
 
+async function sendViaWebhook({ to, subject, html, text }) {
+  const sender = parseFromAddress(env.smtp.from);
+  const res = await fetch(env.emailApi.webhookUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    redirect: 'follow',
+    body: JSON.stringify({
+      secret: env.emailApi.webhookSecret || undefined,
+      fromName: sender.name,
+      to,
+      subject,
+      html,
+      text,
+    }),
+    signal: AbortSignal.timeout(12000),
+  });
+
+  const rawText = await res.text().catch(() => '');
+  if (!res.ok) {
+    throw new Error(`Email webhook error ${res.status}: ${rawText.slice(0, 200)}`);
+  }
+
+  try {
+    const parsed = JSON.parse(rawText);
+    if (parsed && (parsed.ok === false || parsed.status === 'error')) {
+      throw new Error(parsed.error || parsed.message || 'Email webhook returned an error');
+    }
+  } catch (err) {
+    if (err instanceof SyntaxError) return;
+    throw err;
+  }
+}
+
 async function sendMail({ to, subject, html, text }) {
+  if (env.emailApi.webhookUrl) {
+    await sendViaWebhook({ to, subject, html, text });
+    return { skipped: false, transport: 'webhook' };
+  }
+
   if (env.emailApi.brevoApiKey) {
     await sendViaBrevo({ to, subject, html, text });
     return { skipped: false, transport: 'brevo' };

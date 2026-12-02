@@ -52,6 +52,8 @@ const env = {
   emailApi: {
     brevoApiKey: stripWrappingQuotes(process.env.BREVO_API_KEY),
     resendApiKey: stripWrappingQuotes(process.env.RESEND_API_KEY),
+    webhookUrl: stripWrappingQuotes(process.env.EMAIL_WEBHOOK_URL),
+    webhookSecret: stripWrappingQuotes(process.env.EMAIL_WEBHOOK_SECRET),
   },
 };
 
